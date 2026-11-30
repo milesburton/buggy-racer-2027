@@ -1,0 +1,39 @@
+{
+  "name": "buggy-racer-2027",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Original retro arcade off-road racer: pseudo-3D road, flags, jumps and time gates. Deterministic core.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "audit": "npm audit --audit-level=high",
+    "prepare": "[ -n \"$CI\" ] || git config core.hooksPath .husky",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#dist\" \"#coverage\"",
+    "fallow:dead-code": "fallow dead-code"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.14.0",
+    "eslint-config-prettier": "^10.1.8",
+    "fallow": "^3.41.0",
+    "markdownlint-cli2": "0.23.3",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vite": "^8.3.5",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "markdown-it": "15.0.3"
+  }
+}

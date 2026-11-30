@@ -1,0 +1,21 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #101018;
+}
+
+main {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+
+/* Scaled up from 320x200 without smoothing, keeping the 16:10 shape. */
+canvas {
+  width: min(100vw, 160dvh);
+  aspect-ratio: 16 / 10;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
