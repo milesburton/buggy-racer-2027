@@ -2,42 +2,356 @@ html,
 body {
   margin: 0;
   height: 100%;
+  overflow: hidden;
   background: #101018;
 }
 
+/* The cabinet: wheel and buttons on the left, the screen, pedals and buttons on the right. */
 main {
+  --side: clamp(112px, 14vw, 170px);
+  box-sizing: border-box;
+  display: grid;
+  grid-template:
+    "left screen right" minmax(0, 1fr) /
+    var(--side) minmax(0, 1fr) var(--side);
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A mouse and keyboard need less room for thumbs, so the screen gets more. */
+@media (pointer: fine) {
+  main {
+    --side: clamp(112px, 9vw, 180px);
+  }
+}
+
+.bezel {
+  grid-area: screen;
+  container-type: size;
   display: grid;
   place-items: center;
-  height: 100dvh;
 }
 
 /* Scaled up from 320x200 without smoothing, keeping the 16:10 shape. */
 canvas {
-  width: min(100vw, 160dvh);
+  width: min(100cqw - 8px, (100cqh - 8px) * 1.6);
   aspect-ratio: 16 / 10;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
   touch-action: none;
+  box-shadow:
+    0 0 0 2px #101018,
+    0 0 0 4px #80808c;
 }
 
-main {
+.deck {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 6px;
+  /* Side panels of the cabinet, with racing stripes. */
+  background: linear-gradient(90deg, #e8701c 0 3px, #f8d028 3px 6px, transparent 6px), #1c1c28;
+}
+
+.deck-left {
+  grid-area: left;
+  padding-left: 10px;
+}
+
+.deck-right {
+  grid-area: right;
+  padding-right: 10px;
+  background: linear-gradient(270deg, #e8701c 0 3px, #f8d028 3px 6px, transparent 6px), #1c1c28;
+}
+
+svg {
+  display: block;
+  fill: currentColor;
+  pointer-events: none;
+}
+
+[data-word] {
+  display: block;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   touch-action: none;
-  user-select: none;
-  -webkit-touch-callout: none;
+}
+
+:focus-visible {
+  outline: 3px solid #70e0f8;
+  outline-offset: 1px;
+}
+
+/* Square illuminated push-buttons. */
+.lamps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: stretch;
+  padding: 0 4px;
+}
+
+.lamp {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 44px;
+  color: #101018;
+  background: #f8f8f8;
+  border: 3px solid #101018;
+  box-shadow:
+    inset 0 0 0 3px #b4b4be,
+    0 4px 0 #000;
+}
+
+.lamp[hidden] {
+  display: none;
+}
+
+.lamp svg {
+  height: 15px;
+  max-width: 90%;
+}
+
+.lamp.main {
+  background: #f8d028;
+  box-shadow:
+    inset 0 0 0 3px #e8701c,
+    0 4px 0 #000;
+}
+
+.lamp.small {
+  color: #f8d028;
+  background: #34343c;
+  box-shadow:
+    inset 0 0 0 2px #80808c,
+    0 4px 0 #000;
+}
+
+.lamp.small svg {
+  height: 10px;
+}
+
+.lamp:active {
+  transform: translateY(3px);
+  filter: brightness(1.25);
+}
+
+#sound[aria-pressed="false"] {
+  color: #b4b4be;
 }
 
 /* The way to the docs, offered on the title screen only. */
-#docs {
-  position: fixed;
-  right: 8px;
-  bottom: 8px;
-  padding: 4px 8px;
-  font: 14px monospace;
-  color: #f8d028;
-  background: #101018;
-  border: 2px solid #f8d028;
-}
-
 body:has(#screen:not([data-mode="title"])) #docs {
   display: none;
+}
+
+/* Steering: a wheel that turns, over a two-way rocker. Each half takes the touch from top to foot. */
+.steering {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  position: relative;
+  flex: 0 1 280px;
+  min-height: 140px;
+}
+
+#wheel {
+  position: absolute;
+  inset: 0 0 76px;
+  display: grid;
+  place-items: end center;
+  pointer-events: none;
+}
+
+#wheel svg {
+  width: min(100%, 150px);
+  max-height: 100%;
+  transition: transform 80ms steps(3);
+}
+
+#wheel[data-turn="-1"] svg {
+  transform: rotate(-40deg);
+}
+
+#wheel[data-turn="1"] svg {
+  transform: rotate(40deg);
+}
+
+#wheel .rim {
+  color: #80808c;
+}
+
+#wheel .grip {
+  color: #d82828;
+}
+
+#wheel .spoke {
+  color: #b4b4be;
+}
+
+#wheel .hub {
+  color: #f8d028;
+}
+
+#wheel .mark {
+  color: #f8f8f8;
+}
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-width: 44px;
+  min-height: 0;
+  background: transparent;
+}
+
+.cap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  box-sizing: border-box;
+  border: 3px solid #000;
+  box-shadow: 0 6px 0 #000;
+  pointer-events: none;
+}
+
+.pad[data-lit="true"] .cap {
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #000;
+}
+
+.steer .cap {
+  height: 64px;
+  color: #f8f8f8;
+  background: #2858d8;
+}
+
+.steer:first-of-type .cap {
+  border-radius: 12px 0 0 12px;
+}
+
+.steer:last-of-type .cap {
+  border-radius: 0 12px 12px 0;
+}
+
+.steer svg {
+  height: 30px;
+}
+
+.steer[data-lit="true"] .cap {
+  color: #101018;
+  background: #70e0f8;
+}
+
+.pedals {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 6px;
+  flex: 0 1 200px;
+  min-height: 96px;
+  padding-bottom: 6px;
+}
+
+.pedal .cap {
+  padding: 6px 0;
+  border-radius: 6px 6px 12px 12px;
+  color: #f8f8f8;
+}
+
+.pedal svg {
+  height: 10px;
+}
+
+.brake .cap {
+  height: 68%;
+  background: #a01c1c;
+}
+
+.gas .cap {
+  height: 100%;
+  background: #1e7a2a;
+}
+
+.tread {
+  flex: 1;
+  align-self: stretch;
+  margin: 0 6px;
+  background: repeating-linear-gradient(#101018 0 4px, #80808c 4px 7px, transparent 7px 12px);
+}
+
+.brake[data-lit="true"] .cap {
+  background: #ff5050;
+}
+
+.gas[data-lit="true"] .cap {
+  background: #48b83c;
+}
+
+/* Held upright: the screen on top and the control deck below it, within thumb reach. */
+@media (orientation: portrait) {
+  main {
+    grid-template:
+      "screen screen" min(62.5vw + 8px, 55dvh)
+      "left right" minmax(0, 1fr) /
+      minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .deck {
+    padding: 14px 12px;
+    border-top: 4px solid #80808c;
+  }
+
+  /* A speaker grille fills the panel between the buttons and the controls. */
+  .lamps {
+    order: -2;
+    min-height: 152px;
+  }
+
+  .deck::before {
+    content: "";
+    order: -1;
+    flex: 0 9999 108px;
+    min-height: 0;
+    margin: 8px 16px auto;
+    background: repeating-linear-gradient(#000 0 5px, transparent 5px 12px);
+  }
+
+  /* Both sides the same height, so their grilles match. */
+  .steering,
+  .pedals {
+    flex-basis: 290px;
+  }
+
+  #wheel svg {
+    width: min(100%, 180px);
+  }
+
+  #wheel {
+    inset-bottom: 90px;
+  }
+
+  .steer .cap {
+    height: 80px;
+  }
 }

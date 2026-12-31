@@ -2,7 +2,7 @@
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Buggy Racer 2027</title>
     <meta
       name="description"
@@ -10,13 +10,48 @@
     />
   </head>
   <body>
-    <main>
-      <canvas
-        id="screen"
-        aria-label="Buggy Racer 2027. Left and right choose a course, Enter or tap to race, arrow keys or WASD to drive, P to pause."
-      ></canvas>
+    <main id="cabinet">
+      <div class="bezel">
+        <canvas
+          id="screen"
+          aria-label="Buggy Racer 2027. Left and right choose a course, Enter starts, arrow keys or WASD drive, P pauses."
+        ></canvas>
+      </div>
+
+      <section class="deck deck-left" aria-label="Steering">
+        <div class="lamps">
+          <button type="button" id="sound" class="lamp small" aria-label="Sound"></button>
+          <a id="docs" class="lamp small" href="docs/" aria-label="How to play">
+            <span data-word="HELP"></span>
+          </a>
+        </div>
+        <div class="steering">
+          <div id="wheel" data-turn="0"></div>
+          <button type="button" class="pad steer" data-pad="left" aria-label="Steer left">
+            <span class="cap"><span data-word="&lt;"></span></span>
+          </button>
+          <button type="button" class="pad steer" data-pad="right" aria-label="Steer right">
+            <span class="cap"><span data-word="&gt;"></span></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="deck deck-right" aria-label="Pedals and buttons">
+        <div class="lamps">
+          <button type="button" class="lamp main" data-lamp="0"></button>
+          <button type="button" class="lamp" data-lamp="1" hidden></button>
+          <button type="button" class="lamp" data-lamp="2" hidden></button>
+        </div>
+        <div class="pedals">
+          <button type="button" class="pad pedal brake" data-pad="brake" aria-label="Brake">
+            <span class="cap"><span class="tread"></span><span data-word="STOP"></span></span>
+          </button>
+          <button type="button" class="pad pedal gas" data-pad="gas" aria-label="Go: accelerate">
+            <span class="cap"><span class="tread"></span><span data-word="GO"></span></span>
+          </button>
+        </div>
+      </section>
     </main>
-    <a id="docs" href="docs/">How to play</a>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

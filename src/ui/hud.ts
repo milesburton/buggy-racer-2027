@@ -11,7 +11,6 @@ type Hud = {
   readonly message: string;
   readonly flash: boolean;
   readonly autopilot: boolean;
-  readonly pauseButton: boolean;
   /** The bar showing how far is left; pointless once the race is over. */
   readonly progress: boolean;
 };
@@ -115,13 +114,6 @@ export const drawHud = (g: CanvasRenderingContext2D, r: Race, hud: Hud): void =>
   g.fillRect(WIDTH - 64, HEIGHT - 19, 64, 19);
   drawNextFlag(g, r);
   drawSpeed(g, r);
-  if (hud.pauseButton) {
-    g.fillStyle = "rgba(16,16,24,0.6)";
-    g.fillRect(6, 28, 17, 17);
-    g.fillStyle = "#f8f8f8";
-    g.fillRect(10, 32, 3, 9);
-    g.fillRect(16, 32, 3, 9);
-  }
   if (hud.autopilot) text(g, "AUTOPILOT", WIDTH - 6, 28, "#b4b4be", 1, "right");
   if (hud.message) text(g, hud.message, WIDTH / 2, 66, "#f8d028", 2, "centre");
 };

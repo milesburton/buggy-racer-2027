@@ -80,36 +80,144 @@ test("takes the fork you steer to, and rides a loop", async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test.describe("on a touch screen", () => {
-  test.use({ hasTouch: true, viewport: { width: 640, height: 400 } });
+const centre = async (page: Page, name: string) => {
+  const box = (await page.getByRole("button", { name, exact: true }).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
 
-  test("taps to choose, race, pause and carry on", async ({ page }) => {
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 844, height: 390 } });
+  const tap = async (page: Page, name: string) => {
+    const { x, y } = await centre(page, name);
+    await page.touchscreen.tap(x, y);
+  };
+
+  test("chooses, races, pauses, restarts and quits with the cabinet controls", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("./");
     await expect(screen(page)).toHaveAttribute("data-mode", "title");
-    await page.touchscreen.tap(620, 200);
+    await tap(page, "Next course");
     await expect(screen(page)).toHaveAttribute("data-course", "redrock");
-    await page.touchscreen.tap(320, 200);
+    await tap(page, "Previous course");
+    await expect(screen(page)).toHaveAttribute("data-course", "saltpan");
+    await tap(page, "Start race");
     await expect(screen(page)).toHaveAttribute("data-mode", "racing");
-    await page.touchscreen.tap(30, 60);
+    await page.touchscreen.tap(422, 100);
+    await tap(page, "Pause");
     await expect(screen(page)).toHaveAttribute("data-mode", "paused");
-    await page.touchscreen.tap(320, 200);
+    await tap(page, "Restart race");
     await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+    await tap(page, "Pause");
+    await tap(page, "Resume race");
+    await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+    await tap(page, "Pause");
+    await tap(page, "Quit to courses");
+    await expect(screen(page)).toHaveAttribute("data-mode", "title");
+    await tap(page, "Sound");
+    await expect(page.locator("#sound")).toHaveAttribute("aria-pressed", "false");
     expect(errors).toEqual([]);
   });
 
-  test("drives for as long as a finger is held down", async ({ page }) => {
+  test("drives, steers and brakes with several fingers at once", async ({ page }) => {
     await page.goto("./");
-    await page.touchscreen.tap(320, 200);
+    await tap(page, "Start race");
     await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+    const lit = (pad: string) => page.locator(`[data-pad="${pad}"]`);
+    const at = async (name: string, id: number) => ({ ...(await centre(page, name)), id });
+    const gas = await at("Go: accelerate", 1);
+    const left = await at("Steer left", 2);
+    const right = await at("Steer right", 2);
     const touch = await page.context().newCDPSession(page);
-    await touch.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [{ x: 320, y: 300 }],
-    });
+    const send = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      touchPoints: { x: number; y: number; id: number }[]
+    ) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", [gas]);
     await expect
       .poll(async () => Number(await screen(page).getAttribute("data-score")))
-      .toBeGreaterThan(200);
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      .toBeGreaterThan(100);
+    await send("touchStart", [gas, left]);
+    await expect(lit("gas")).toHaveAttribute("data-lit", "true");
+    await expect(lit("left")).toHaveAttribute("data-lit", "true");
+    await send("touchMove", [gas, right]);
+    await expect(lit("right")).toHaveAttribute("data-lit", "true");
+    await expect(lit("left")).toHaveAttribute("data-lit", "false");
+    await send("touchEnd", []);
+    await expect(lit("gas")).toHaveAttribute("data-lit", "false");
+    await expect(lit("right")).toHaveAttribute("data-lit", "false");
+  });
+
+  test("answers a button while another finger holds a pedal", async ({ page }) => {
+    await page.goto("./");
+    await tap(page, "Start race");
+    await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+    const gas = { ...(await centre(page, "Go: accelerate")), id: 1 };
+    const pause = { ...(await centre(page, "Pause")), id: 2 };
+    const touch = await page.context().newCDPSession(page);
+    const send = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      touchPoints: { x: number; y: number; id: number }[]
+    ) => touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+    await send("touchStart", [gas]);
+    await send("touchMove", [gas, pause]);
+    // Lifting the second finger only: the pedal stays down.
+    await send("touchEnd", [pause]);
+    await expect(screen(page)).toHaveAttribute("data-mode", "paused");
   });
 });
+
+test("works the cabinet buttons from the keyboard", async ({ page }) => {
+  await page.goto("./");
+  await page.getByRole("button", { name: "Next course" }).press("Enter");
+  await expect(screen(page)).toHaveAttribute("data-course", "redrock");
+  await page.getByRole("button", { name: "Start race", exact: true }).press("Enter");
+  await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+  const gas = page.getByRole("button", { name: "Go: accelerate" });
+  await gas.focus();
+  await page.keyboard.down("Space");
+  await expect(gas).toHaveAttribute("data-lit", "true");
+  await page.keyboard.up("Space");
+  await expect(gas).toHaveAttribute("data-lit", "false");
+  await page.getByRole("button", { name: "Pause", exact: true }).press("Space");
+  await expect(screen(page)).toHaveAttribute("data-mode", "paused");
+  await page.getByRole("button", { name: "Restart race" }).press("Enter");
+  await expect(screen(page)).toHaveAttribute("data-mode", "racing");
+});
+
+const SIZES = [
+  [320, 568],
+  [390, 844],
+  [568, 320],
+  [844, 390],
+  [1440, 900],
+] as const;
+
+for (const [width, height] of SIZES) {
+  test(`fits controls of at least 44px around the screen at ${width}x${height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("./?autopilot");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("p");
+    await expect(screen(page)).toHaveAttribute("data-mode", "paused");
+    const picture = (await screen(page).boundingBox())!;
+    const buttons = await page.locator("button:visible").all();
+    expect(buttons.length).toBe(8);
+    for (const button of buttons) {
+      const b = (await button.boundingBox())!;
+      expect(b.width).toBeGreaterThanOrEqual(44);
+      expect(b.height).toBeGreaterThanOrEqual(44);
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.y).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(width);
+      expect(b.y + b.height).toBeLessThanOrEqual(height);
+      const apart =
+        b.x >= picture.x + picture.width ||
+        b.x + b.width <= picture.x ||
+        b.y >= picture.y + picture.height ||
+        b.y + b.height <= picture.y;
+      expect(apart).toBe(true);
+    }
+  });
+}

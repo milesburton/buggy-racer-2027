@@ -8,6 +8,7 @@ export default defineConfig({
       // Canvas, audio and DOM shells are exercised by the browser tests instead.
       exclude: [
         "src/ui/audio.ts",
+        "src/ui/cabinet.ts",
         "src/ui/hud.ts",
         "src/ui/listeners.ts",
         "src/ui/screens.ts",

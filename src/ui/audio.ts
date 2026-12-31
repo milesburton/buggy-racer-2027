@@ -18,7 +18,11 @@ export const createAudio = (): Audio => {
   let muted = false;
 
   const start = () => {
-    if (ctx) return;
+    // A context made before the browser saw a gesture starts suspended.
+    if (ctx) {
+      if (ctx.state === "suspended") void ctx.resume();
+      return;
+    }
     ctx = new AudioContext();
     master = ctx.createGain();
     master.gain.value = 0.25;

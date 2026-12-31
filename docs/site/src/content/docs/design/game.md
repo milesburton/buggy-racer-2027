@@ -10,16 +10,31 @@ adds time.
 
 ## Controls
 
-| Action | Keyboard | Touch |
-| --- | --- | --- |
-| Choose a course | Left and right, or 1 to 3 | Tap the side edges of the title screen |
-| Start | Enter or Space | Tap the middle |
-| Drive and brake | Up and down, or W and S | Hold to drive; two fingers brake |
-| Steer, and choose a route | Left and right, or A and D | Hold the left or right third |
-| Pause | P or Escape | Tap the button at the top left |
-| Sound | M | |
+The game sits in an arcade cabinet: a steering wheel and two-way rocker on one side, a brake pedal
+and a tall GO pedal on the other, and lit push-buttons above them. Held upright, the screen moves to
+the top and the control deck sits below it. A keyboard lights the same controls.
 
-![Driving on a touch screen](/buggy-racer-2027/docs/shots/touch-race.png)
+| Action | Keyboard | On screen |
+| --- | --- | --- |
+| Choose a course | Left and right, or 1 to 3 | Rocker, or the side edges of the picture |
+| Start | Enter or Space | START, GO, or the middle of the picture |
+| Accelerate | Up or W | Hold GO |
+| Brake | Down or S | Hold STOP |
+| Steer, and choose a route | Left and right, or A and D | Hold either half of the rocker |
+| Pause | P or Escape | PAUSE |
+| While paused | Enter, R, Q | RESUME, RESTART, QUIT |
+| After a race | R, Enter | AGAIN, COURSES |
+| Sound | M | SOUND |
+
+Several fingers work at once, and one can slide between the two halves of the rocker. A touch on the
+road does nothing while racing. With Tab, each control takes focus; Enter or Space works it, and
+holding either holds a pedal.
+
+![The cabinet on a phone held sideways](/buggy-racer-2027/docs/shots/landscape-race.png)
+
+![The cabinet on a phone held upright](/buggy-racer-2027/docs/shots/portrait-race.png)
+
+![The cabinet with a keyboard](/buggy-racer-2027/docs/shots/desktop-race.png)
 
 ## Scoring
 
