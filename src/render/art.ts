@@ -39,6 +39,18 @@ export const BUGGY = [
   ".KKKK......................KKKK.",
 ];
 
+/** A side ramp: one wheel up it and the buggy is on two. */
+export const KICKER = [
+  "...........KK",
+  ".........KKnK",
+  ".......KKnnnK",
+  ".....KKnnYnnK",
+  "...KKnnnYnNNK",
+  ".KKnnYnnNNNNK",
+  "KnnnYnNNNNNNK",
+  "KKKKKKKKKKKKK",
+];
+
 /** A pennant on a pole; 'C' is replaced by the flag's colour. */
 export const FLAG = [
   "GCCCCCC.",

@@ -1,4 +1,4 @@
-import { drive } from "../engine/autopilot.ts";
+import { drive, type Plan } from "../engine/autopilot.ts";
 import type { Course } from "../engine/course.ts";
 import { type Controls, type Event, IDLE, newRace, type Race, step } from "../engine/race.ts";
 import { TICKS_PER_SECOND } from "../engine/rules.ts";
@@ -30,8 +30,8 @@ export type Session = {
   readonly messageTicks: number;
   /** Ticks spent on the results screen, so a held key or finger cannot skip it. */
   readonly overTicks: number;
-  /** The computer drives the races too; their scores are not kept. */
-  readonly autopilot: boolean;
+  /** Set when the computer drives the races too; their scores are not kept. */
+  readonly autopilot: Plan | null;
 };
 
 const RESULT_HOLD = TICKS_PER_SECOND / 2;
@@ -41,12 +41,13 @@ export const courseOf = (s: Session): Course => s.courses[s.selected]!;
 export const createSession = (
   courses: readonly Course[],
   best: Best,
-  autopilot = false
+  autopilot: Plan | null = null,
+  selected = 0
 ): Session => ({
   courses,
-  selected: 0,
+  selected,
   mode: "title",
-  race: newRace(courses[0]!),
+  race: newRace(courses[selected]!),
   input: IDLE,
   best,
   newBest: false,
@@ -103,11 +104,23 @@ const HANDLERS: Record<Mode, (s: Session, a: Action) => Session> = {
 
 export const act = (s: Session, a: Action): Session => HANDLERS[s.mode](s, a);
 
-const MESSAGES: Partial<Record<Event, readonly [string, number]>> = {
+type Message = readonly [string, number];
+
+const MESSAGES: Partial<Record<Event, Message>> = {
   checkpoint: ["EXTENDED TIME!", 1.2],
   "flag-run": ["FLAG RUN BONUS!", 1.2],
+  "two-wheels": ["TWO WHEELS!", 1],
+  splash: ["SPLASH!", 0.8],
   crash: ["CRASH!", 0.8],
+  fall: ["OFF THE BRIDGE!", 1.4],
+  loop: ["HOLD ON!", 0.8],
+  "loop-done": ["LOOP THE LOOP!", 1.4],
+  "loop-fail": ["TOO SLOW!", 1.4],
 };
+
+/** What to shout about an event, if anything. */
+const messageFor = (e: Event, race: Race): Message | undefined =>
+  e === "gate" ? [`GATE X${race.combo}`, 0.7] : MESSAGES[e];
 
 const finishRace = (s: Session): Session => {
   const { id } = courseOf(s);
@@ -122,7 +135,7 @@ const finishRace = (s: Session): Session => {
 };
 
 const tickRace = (s: Session, player: Controls): Session => {
-  const input = s.autopilot ? drive(s.race) : player;
+  const input = s.autopilot ? drive(s.race, s.autopilot) : player;
   const race = step(s.race, input);
   const messageTicks = Math.max(0, s.messageTicks - 1);
   const faded = {
@@ -132,8 +145,12 @@ const tickRace = (s: Session, player: Controls): Session => {
     messageTicks,
     message: messageTicks > 0 ? s.message : "",
   };
-  const spoken = race.events.reduce((acc, e) => {
-    const m = MESSAGES[e];
+  // A crash is the less telling half of a fall, so the fall has the last word.
+  const told = race.events.filter(
+    (e) => e !== "crash" || !race.events.some((o) => o === "fall" || o === "loop-fail")
+  );
+  const spoken = told.reduce((acc, e) => {
+    const m = messageFor(e, race);
     return m ? say(acc, ...m) : acc;
   }, faded);
   return race.outcome === "racing" ? spoken : finishRace(spoken);

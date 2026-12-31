@@ -25,3 +25,19 @@ main {
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* The way to the docs, offered on the title screen only. */
+#docs {
+  position: fixed;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 8px;
+  font: 14px monospace;
+  color: #f8d028;
+  background: #101018;
+  border: 2px solid #f8d028;
+}
+
+body:has(#screen:not([data-mode="title"])) #docs {
+  display: none;
+}

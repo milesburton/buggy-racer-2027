@@ -3,17 +3,25 @@
 > **Work in progress. This is a toy project**, built for fun and to experiment. Expect missing features, rough edges and breaking changes. Not production software.
 
 A mid-80s style pixel-art off-road racer for the browser. Race the clock over three courses: grab
-flags, jump logs, dodge boulders and reach each checkpoint for more time.
+flags, pick a route at each fork, ride loop-the-loops and reach each checkpoint for more time.
 
-Play it: <https://milesburton.com/buggy-racer-2027/>
+Play it: <https://milesburton.com/buggy-racer-2027/>.
+Read about it: <https://milesburton.com/buggy-racer-2027/docs/>.
+
+<img src="https://milesburton.com/buggy-racer-2027/docs/shots/title.png" alt="Title screen" width="400"> <img src="https://milesburton.com/buggy-racer-2027/docs/shots/loop-saltpan-approach.png" alt="A loop ahead" width="400">
+<img src="https://milesburton.com/buggy-racer-2027/docs/shots/loop-saltpan-top.png" alt="Over the top of a loop" width="400"> <img src="https://milesburton.com/buggy-racer-2027/docs/shots/fork-saltpan-1.png" alt="A fork in the road" width="400">
+<img src="https://milesburton.com/buggy-racer-2027/docs/shots/split-breakwater-1.png" alt="The roads parting" width="400"> <img src="https://milesburton.com/buggy-racer-2027/docs/shots/obstacle-gate.png" alt="A gate" width="400">
+<img src="https://milesburton.com/buggy-racer-2027/docs/shots/obstacle-tunnel.png" alt="In a tunnel" width="400"> <img src="https://milesburton.com/buggy-racer-2027/docs/shots/obstacle-bridge.png" alt="A narrow bridge" width="400">
+
+The pictures are taken from the game by a script on every build.
 
 ## Courses
 
 | Course | Character |
 | --- | --- |
-| Saltpan Sprint | Salt flat and red mesas; a forgiving clock |
-| Redrock Climb | Steep, twisting canyon; a tighter clock |
-| Breakwater Dash | Long coast road with sweeping bends; the tightest clock |
+| Saltpan Sprint | Salt flat and red mesas; loop or flags, then splash or gates |
+| Redrock Climb | Steep canyon; tunnel or bridge, then loop or ledge |
+| Breakwater Dash | Long coast road; pier or bay, then two loops or a tunnel |
 
 ## Controls
 
@@ -26,12 +34,12 @@ Play it: <https://milesburton.com/buggy-racer-2027/>
 | Pause | P or Escape | Tap the button at the top left |
 | Sound | M | |
 
-Flags score points; collect the five colours in order (the HUD shows the next one) for a bonus. Logs
-launch you into the air, clearing rocks beyond them. A rock tips you onto two wheels; a second one
-while tipped is a crash. Boulders and roadside scenery always crash you. Your best score on each
-course is kept in the browser.
+Choose a fork by being on that side of the road when you reach it. Take a loop fast or fall off it.
+Drive through gates in a row, use side ramps to go up on two wheels, and keep to the middle on
+bridges. Your best score on each course is kept in the browser.
 
-Add `?autopilot` to the address to watch the computer drive a whole race (its scores are not kept).
+Add `?autopilot=lr` to the address to watch the computer drive (left at the first fork, right at the
+second; its scores are not kept), and `&course=redrock` to choose the course.
 
 ## Developing
 
@@ -42,6 +50,8 @@ npm run check      # format, lint, types, docs lint and tests with coverage
 npx playwright install chromium   # once
 npm run e2e        # build and play it in a browser
 npm run build      # dist/index.html (single file, works from file://)
+npm run screenshots  # photograph the game for the docs
+npm run build:site   # everything that is published
 ```
 
 The documentation site is in `docs/site/` (`npm ci && npm run dev` there). It covers the design,

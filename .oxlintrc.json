@@ -22,5 +22,5 @@
       }
     ]
   },
-  "ignorePatterns": ["node_modules", "docs", "coverage", "coverage-tc", "dist"]
+  "ignorePatterns": ["node_modules", "docs", "coverage", "dist"]
 }

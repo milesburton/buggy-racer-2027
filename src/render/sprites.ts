@@ -5,6 +5,7 @@ import {
   CACTUS,
   FLAG,
   FLAG_COLOURS,
+  KICKER,
   LOG,
   PALETTE,
   ROCK,
@@ -34,7 +35,10 @@ const spriteFrom = (
 
 const plain = (rows: readonly string[]) => spriteFrom(rows, (c) => PALETTE[c]);
 
-export type Sprites = Record<Thing["kind"] | "buggy", Sprite> & { flags: readonly Sprite[] };
+/** Water lies flat and gates are built from shapes, so neither has a sprite. */
+export type Sprites = Record<Exclude<Thing["kind"], "water" | "gate"> | "buggy", Sprite> & {
+  flags: readonly Sprite[];
+};
 
 export const loadSprites = (): Sprites => {
   const flags = FLAG_COLOURS.map((colour) =>
@@ -50,5 +54,6 @@ export const loadSprites = (): Sprites => {
     tree: plain(TREE),
     cactus: plain(CACTUS),
     sign: plain(SIGN),
+    kicker: plain(KICKER),
   };
 };

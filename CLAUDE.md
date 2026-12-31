@@ -7,6 +7,7 @@ This repository is public: no private hosts, addresses or infrastructure details
 - `src/render/` draws; `src/ui/` holds input, HUD, screens, audio and storage; `src/main.ts` only wires.
 - `npm run check` before every commit. Conventional Commits with a scope.
 - Explanations go in `docs/site/`, code comments stay short.
+- Screenshots are generated (`scripts/screenshots/`), never taken by hand or committed.
 - Original art, names and sound only. Nothing is copied from any existing game.
 
 ## Deliberate choices

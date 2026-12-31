@@ -1,7 +1,7 @@
 import "./ui/style.css";
 import { buildCourse } from "./engine/course.ts";
 import { courseSpecs } from "./engine/courses.ts";
-import { MAX_SPEED, TICKS_PER_SECOND } from "./engine/rules.ts";
+import { LOOP_LENGTH, MAX_SPEED, SEGMENT_LENGTH, TICKS_PER_SECOND } from "./engine/rules.ts";
 import { drawBuggy } from "./render/buggy.ts";
 import { drawScene, HEIGHT, WIDTH } from "./render/scene.ts";
 import { loadSprites } from "./render/sprites.ts";
@@ -9,6 +9,7 @@ import { createAudio } from "./ui/audio.ts";
 import { drawHud } from "./ui/hud.ts";
 import { controlsFrom, keyAction, keyName, tapAction } from "./ui/input.ts";
 import { listen } from "./ui/listeners.ts";
+import { options } from "./ui/options.ts";
 import { drawScreen } from "./ui/screens.ts";
 import { type Action, act, courseOf, createSession, type Session, tick } from "./ui/session.ts";
 import { loadBest, saveBest, type Store } from "./ui/storage.ts";
@@ -31,6 +32,7 @@ const store = browserStore();
 const courses = courseSpecs.map(buildCourse);
 const sprites = loadSprites();
 const audio = createAudio();
+const asked = options(location.search);
 
 let session: Session = createSession(
   courses,
@@ -38,7 +40,11 @@ let session: Session = createSession(
     store,
     courses.map((c) => c.id)
   ),
-  new URLSearchParams(location.search).has("autopilot")
+  asked.autopilot,
+  Math.max(
+    0,
+    courses.findIndex((c) => c.id === asked.course)
+  )
 );
 let carry = 0;
 let last = performance.now();
@@ -72,13 +78,43 @@ const advance = () => {
   if (session.newBest && !before.newBest) saveBest(store, courseOf(session).id, session.race.score);
 };
 
+/** What lies a little way ahead, by name. */
+const nearby = (): string => {
+  const { race } = session;
+  const here = Math.floor(race.z / SEGMENT_LENGTH);
+  const close = race.route.segments.slice(here + 8, here + 22);
+  return [
+    ...new Set(
+      close.flatMap((s) => [
+        ...s.things.filter((t) => Math.abs(t.x) <= 1).map((t) => t.kind),
+        ...(s.zone ? [s.zone] : []),
+        ...(s.loop ? ["loop"] : []),
+      ])
+    ),
+  ].join(" ");
+};
+
+/** The state of the game on the canvas, for the browser tests and the screenshot script. */
 const report = () => {
+  const { race } = session;
+  const here = Math.floor(race.z / SEGMENT_LENGTH);
+  const n = race.route.forks.findIndex((f) => here < f.end);
+  const fork = race.route.forks[n];
   Object.assign(canvas.dataset, {
     mode: session.mode,
     course: courseOf(session).id,
     outcome: session.race.outcome,
     score: String(session.race.score),
     best: String(session.best[courseOf(session).id] ?? 0),
+    segment: String(here),
+    near: nearby(),
+    loopIn: String(
+      (race.route.segments.find((s) => s.loop && s.index > here)?.index ?? Infinity) - here
+    ),
+    zone: race.route.segments[here]?.zone ?? "",
+    loop: race.loop ? (race.loop.arc / LOOP_LENGTH).toFixed(2) : "",
+    events: race.events.join(" "),
+    fork: fork ? `${n} ${fork.side} ${here - fork.start}` : "",
   });
 };
 
@@ -98,7 +134,7 @@ const draw = () => {
       best: session.best[courseOf(session).id] ?? 0,
       message: mode === "racing" ? session.message || holdHint() : "",
       flash,
-      autopilot: session.autopilot,
+      autopilot: session.autopilot !== null,
       pauseButton: held.touched(),
       progress: mode !== "over",
     });

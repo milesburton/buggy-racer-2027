@@ -11,7 +11,7 @@
     "e2e": "vite build && playwright test",
     "prepare": "[ -n \"$CI\" ] || git config core.hooksPath .husky",
     "typecheck": "tsc --noEmit",
-    "lint": "oxlint --config .oxlintrc.json --deny-warnings src test e2e",
+    "lint": "oxlint --config .oxlintrc.json --deny-warnings src test e2e scripts",
     "format": "oxfmt -c .oxfmtrc.json",
     "format:check": "oxfmt -c .oxfmtrc.json --check",
     "test": "vitest run",
@@ -19,7 +19,10 @@
     "lint:md": "markdownlint-cli2 \"**/*.md\" \"#**/node_modules\" \"#**/dist\" \"#coverage\" \"#test-results\" \"#playwright-report\"",
     "audit": "npm audit --audit-level=high",
     "fallow:dead-code": "fallow dead-code",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run lint:md && npm run coverage"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run lint:md && npm run coverage",
+    "maps": "node scripts/route-maps.ts",
+    "screenshots": "vite build && node scripts/screenshots/capture.ts",
+    "build:site": "npm run build && npm run maps && node scripts/screenshots/capture.ts && npm --prefix docs/site ci && npm --prefix docs/site run build && cp -r docs/site/dist dist/docs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
