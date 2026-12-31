@@ -1,12 +1,12 @@
 import type { Race } from "./race.ts";
-import { DT, SEGMENT_LENGTH } from "./rules.ts";
+import { DT, MAX_SPEED, SEGMENT_LENGTH } from "./rules.ts";
 
 // What the player needs to know about the road ahead.
 
 type Target = { readonly kind: "checkpoint" | "finish"; readonly metres: number };
 
-/** World units in a displayed metre. */
-const UNITS_PER_METRE = 40;
+/** World units in a displayed metre, so distances agree with the 180 km/h (50 m/s) top speed. */
+const UNITS_PER_METRE = MAX_SPEED / 50;
 
 export const nextTarget = (r: Race): Target => {
   const here = Math.floor(r.z / SEGMENT_LENGTH);

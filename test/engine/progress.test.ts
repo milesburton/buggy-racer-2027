@@ -10,8 +10,8 @@ const at = (segment: number) => ({ ...race, z: segment * SEGMENT_LENGTH });
 
 describe("progress", () => {
   it("points at each checkpoint in turn, then the finish", () => {
-    expect(nextTarget(race)).toEqual({ kind: "checkpoint", metres: 3500 });
-    expect(nextTarget(at(700))).toEqual({ kind: "checkpoint", metres: 3750 });
+    expect(nextTarget(race)).toEqual({ kind: "checkpoint", metres: 636 });
+    expect(nextTarget(at(700))).toEqual({ kind: "checkpoint", metres: 682 });
     expect(nextTarget(at(1450)).kind).toBe("finish");
     expect(nextTarget(at(1699)).metres).toBe(0);
   });
