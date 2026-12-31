@@ -13,4 +13,4 @@ export const createRng = (seed: number): Rng => {
 };
 
 export const pick = <T>(rng: Rng, items: readonly T[]): T =>
-  items[Math.floor(rng() * items.length)];
+  items[Math.floor(rng() * items.length)]!;

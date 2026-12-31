@@ -15,25 +15,19 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run format:check
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm run lint:md
-      - run: npm run test:coverage
-      - run: npm run build
+      - run: npm run check
       - run: npm audit --audit-level=high
-      # Advisory until the game is wired up: unused exports and dependencies are expected while
-      # the core is built ahead of rendering. Make this blocking once main.ts uses the core.
-      - run: npx fallow dead-code
-        continue-on-error: true
+      - run: npm run fallow:dead-code
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - name: Verify the working tree is clean
         run: |
           if [ -n "$(git status --porcelain)" ]; then
@@ -43,6 +37,21 @@ jobs:
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
+
+  docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: docs/site/package-lock.json
+      - run: npm ci
+        working-directory: docs/site
+      - run: npm run build
+        working-directory: docs/site
 
   secrets:
     # Dependabot PRs get a read-only token that gitleaks cannot use; pushes to main still scan everything.
@@ -61,7 +70,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   deploy:
-    needs: [check, secrets]
+    needs: [check, docs, secrets]
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5

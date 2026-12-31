@@ -2,38 +2,42 @@
   "name": "buggy-racer-2027",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
   "description": "Original retro arcade off-road racer: pseudo-3D road, flags, jumps and time gates. Deterministic core.",
+  "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "audit": "npm audit --audit-level=high",
+    "e2e": "vite build && playwright test",
     "prepare": "[ -n \"$CI\" ] || git config core.hooksPath .husky",
-    "lint:md": "markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#dist\" \"#coverage\"",
-    "fallow:dead-code": "fallow dead-code"
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --config .oxlintrc.json --deny-warnings src test e2e",
+    "format": "oxfmt -c .oxfmtrc.json",
+    "format:check": "oxfmt -c .oxfmtrc.json --check",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"#**/node_modules\" \"#**/dist\" \"#coverage\" \"#test-results\" \"#playwright-report\"",
+    "audit": "npm audit --audit-level=high",
+    "fallow:dead-code": "fallow dead-code",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run lint:md && npm run coverage"
   },
   "devDependencies": {
-    "@eslint/js": "^10.0.1",
-    "@vitest/coverage-v8": "^5.1.0",
-    "eslint": "^10.14.0",
-    "eslint-config-prettier": "^10.1.8",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
     "fallow": "^3.53.0",
     "markdownlint-cli2": "0.24.2",
-    "prettier": "^3.10.2",
-    "typescript": "^7.0.2",
-    "typescript-eslint": "^8.72.1",
-    "vite": "^8.4.1",
+    "oxfmt": "^0.85.0",
+    "oxlint": "^1.100.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "markdown-it": "15.0.3"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
