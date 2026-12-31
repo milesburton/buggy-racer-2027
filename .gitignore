@@ -10,3 +10,5 @@ playwright-report
 docs/site/node_modules
 docs/site/dist
 docs/site/.astro
+docs/site/public/shots
+docs/site/public/maps

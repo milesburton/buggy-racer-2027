@@ -44,3 +44,27 @@ export const FLAG_POINTS = 150;
 /** Bonus for collecting a full run of the five flag colours in order. */
 export const FLAG_RUN_BONUS = 2000;
 export const TIME_BONUS_PER_SECOND = 500;
+
+/** Where the buggy is drawn, ahead of the camera. */
+export const PLAYER_Z = 1000 / Math.tan((50 * Math.PI) / 180);
+
+export const LOOP_RADIUS = 3000;
+export const LOOP_LENGTH = 2 * Math.PI * LOOP_RADIUS;
+/** Slower than this at the foot of a loop and the buggy falls off. */
+export const LOOP_MIN_SPEED = MAX_SPEED * 0.65;
+export const LOOP_BONUS = 3000;
+
+/** A side ramp puts the buggy on two wheels for this long, for points. */
+export const KICKER_SECONDS = 1.6;
+export const KICKER_POINTS = 500;
+/** Each gate in an unbroken chain is worth this much more. */
+export const GATE_POINTS = 250;
+export const GATE_COMBO_LIMIT = 8;
+/** Speed kept after hitting water. */
+export const WATER_DRAG = 0.6;
+export const SPLASH_SECONDS = 0.6;
+/** How far a tunnel wall lets the buggy stray, and the speed lost scraping it. */
+export const TUNNEL_EDGE = 0.92;
+export const SCRAPE_DRAG = MAX_SPEED / 2;
+/** Half-width of a bridge deck, against 1 for the road. */
+export const BRIDGE_WIDTH = 0.55;

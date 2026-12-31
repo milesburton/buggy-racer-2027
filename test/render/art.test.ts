@@ -4,6 +4,7 @@ import {
   BUGGY,
   CACTUS,
   FLAG,
+  KICKER,
   glyph,
   LOG,
   PALETTE,
@@ -13,7 +14,7 @@ import {
   TREE,
 } from "../../src/render/art.ts";
 
-const sprites = { BOULDER, BUGGY, CACTUS, FLAG, LOG, ROCK, SIGN, TREE };
+const sprites = { BOULDER, BUGGY, CACTUS, FLAG, KICKER, LOG, ROCK, SIGN, TREE };
 
 describe("pixel art", () => {
   for (const [name, rows] of Object.entries(sprites))

@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.ts"],
     coverage: {
-      include: ["src/engine/**", "src/ui/**", "src/render/art.ts"],
+      include: ["src/engine/**", "src/ui/**", "src/render/art.ts", "src/render/project3d.ts"],
       // Canvas, audio and DOM shells are exercised by the browser tests instead.
       exclude: [
         "src/ui/audio.ts",

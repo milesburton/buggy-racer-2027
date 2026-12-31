@@ -80,6 +80,12 @@ export const createAudio = (): Audio => {
         else if (e === "jump") blip([300, 450], "triangle", 0.08);
         else if (e === "land") blip([120], "triangle", 0.08);
         else if (e === "tip") blip([200, 160], "square", 0.07, 0.2);
+        else if (e === "two-wheels") blip([330, 440, 550], "triangle", 0.07);
+        else if (e === "gate") blip([784, 1175], "triangle", 0.06, 0.35);
+        else if (e === "splash") noise(0.25);
+        else if (e === "loop") blip([262, 330, 392, 523, 659, 784], "triangle", 0.14, 0.35);
+        else if (e === "loop-done") blip([784, 988, 1319, 1568], "square", 0.08, 0.3);
+        else if (e === "loop-fail") blip([523, 415, 330, 247, 185], "sawtooth", 0.14, 0.3);
         else if (e === "crash") noise(0.5);
         else if (e === "checkpoint") blip([659, 784, 988, 1319], "square", 0.09, 0.3);
         else if (e === "finish") blip([523, 659, 784, 1047, 784, 1047], "square", 0.12, 0.3);

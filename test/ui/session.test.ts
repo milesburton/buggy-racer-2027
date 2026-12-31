@@ -5,7 +5,7 @@ import { IDLE } from "../../src/engine/race.ts";
 import { act, courseOf, createSession, type Session, tick } from "../../src/ui/session.ts";
 
 const courses = courseSpecs.map(buildCourse);
-const fresh = (autopilot = false) => createSession(courses, {}, autopilot);
+const fresh = (autopilot = false) => createSession(courses, {}, autopilot ? {} : null);
 const DRIVE = { ...IDLE, throttle: true };
 
 const ticks = (s: Session, n: number, controls = DRIVE): Session => {

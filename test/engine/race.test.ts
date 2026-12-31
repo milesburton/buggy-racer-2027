@@ -9,33 +9,15 @@ import {
   step,
 } from "../../src/engine/race.ts";
 import {
-  CHECKPOINT_BONUS_SECONDS,
   FLAG_POINTS,
   MAX_SPEED,
   OFF_ROAD_LIMIT,
   SEGMENT_LENGTH,
   START_SECONDS,
 } from "../../src/engine/rules.ts";
+import { testCourse } from "./support.ts";
 
 const FLOOR: Controls = { throttle: true, brake: false, steer: 0 };
-
-/** A flat, straight course with chosen things at chosen segments. */
-const testCourse = (things: Record<number, Thing[]> = {}, length = 400, curve = 0): Course => ({
-  id: "test",
-  name: "test",
-  theme: "saltpan",
-  startSeconds: START_SECONDS,
-  bonusSeconds: CHECKPOINT_BONUS_SECONDS,
-  length,
-  segments: Array.from({ length }, (_, index) => ({
-    index,
-    curve,
-    y: 0,
-    things: things[index] ?? [],
-    checkpoint: index === 200,
-    finish: index === length - 1,
-  })),
-});
 
 const run = (r: Race, ticks: number, c: Controls | ((r: Race) => Controls) = FLOOR) => {
   let q = r;
@@ -138,6 +120,6 @@ describe("time", () => {
     const { race, events } = run(atSpeed(testCourse()), 3000);
     expect(race.outcome).toBe("finished");
     expect(events).toContain("finish");
-    expect(race.z).toBe((race.course.length - 1) * SEGMENT_LENGTH);
+    expect(race.z).toBe((race.route.length - 1) * SEGMENT_LENGTH);
   });
 });
