@@ -1,9 +1,9 @@
-import type { Event } from './core/race.ts';
+import type { Event } from "../engine/race.ts";
 
 // Synthesised sounds: an engine note that follows speed, and short blips for events.
 // Browsers only allow sound after a key press or tap, so `start` is called from one.
 
-export type Audio = {
+type Audio = {
   start: () => void;
   engine: (speedRatio: number, on: boolean) => void;
   play: (events: readonly Event[]) => void;
@@ -24,11 +24,11 @@ export const createAudio = (): Audio => {
     master.gain.value = 0.25;
     master.connect(ctx.destination);
     engineOsc = ctx.createOscillator();
-    engineOsc.type = 'sawtooth';
+    engineOsc.type = "sawtooth";
     engineGain = ctx.createGain();
     engineGain.gain.value = 0;
     const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
+    filter.type = "lowpass";
     filter.frequency.value = 700;
     engineOsc.connect(filter).connect(engineGain).connect(master);
     engineOsc.start();
@@ -37,7 +37,7 @@ export const createAudio = (): Audio => {
   const blip = (notes: readonly number[], type: OscillatorType, length: number, gain = 0.4) => {
     if (!ctx || !master || muted) return;
     const t0 = ctx.currentTime;
-    notes.forEach((f, i) => {
+    for (const [i, f] of notes.entries()) {
       const o = (ctx as AudioContext).createOscillator();
       const g = (ctx as AudioContext).createGain();
       o.type = type;
@@ -48,7 +48,7 @@ export const createAudio = (): Audio => {
       o.connect(g).connect(master as GainNode);
       o.start(t);
       o.stop(t + length);
-    });
+    }
   };
 
   const noise = (length: number) => {
@@ -75,15 +75,15 @@ export const createAudio = (): Audio => {
     },
     play: (events) => {
       for (const e of events) {
-        if (e === 'flag') blip([880, 1320], 'square', 0.06, 0.25);
-        else if (e === 'flag-run') blip([523, 659, 784, 1047, 1319], 'square', 0.08, 0.3);
-        else if (e === 'jump') blip([300, 450], 'triangle', 0.08);
-        else if (e === 'land') blip([120], 'triangle', 0.08);
-        else if (e === 'tip') blip([200, 160], 'square', 0.07, 0.2);
-        else if (e === 'crash') noise(0.5);
-        else if (e === 'checkpoint') blip([659, 784, 988, 1319], 'square', 0.09, 0.3);
-        else if (e === 'finish') blip([523, 659, 784, 1047, 784, 1047], 'square', 0.12, 0.3);
-        else if (e === 'time-up') blip([392, 330, 262, 196], 'triangle', 0.18, 0.4);
+        if (e === "flag") blip([880, 1320], "square", 0.06, 0.25);
+        else if (e === "flag-run") blip([523, 659, 784, 1047, 1319], "square", 0.08, 0.3);
+        else if (e === "jump") blip([300, 450], "triangle", 0.08);
+        else if (e === "land") blip([120], "triangle", 0.08);
+        else if (e === "tip") blip([200, 160], "square", 0.07, 0.2);
+        else if (e === "crash") noise(0.5);
+        else if (e === "checkpoint") blip([659, 784, 988, 1319], "square", 0.09, 0.3);
+        else if (e === "finish") blip([523, 659, 784, 1047, 784, 1047], "square", 0.12, 0.3);
+        else if (e === "time-up") blip([392, 330, 262, 196], "triangle", 0.18, 0.4);
       }
     },
     toggleMute: () => {

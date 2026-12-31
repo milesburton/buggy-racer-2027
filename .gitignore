@@ -5,3 +5,8 @@ coverage
 .env
 .env.*
 *.local.md
+test-results
+playwright-report
+docs/site/node_modules
+docs/site/dist
+docs/site/.astro

@@ -2,42 +2,51 @@
 
 > **Work in progress. This is a toy project**, built for fun and to experiment. Expect missing features, rough edges and breaking changes. Not production software.
 
-A retro arcade off-road racer for the browser, in the style of mid-80s arcade cabinets. Race the clock
-across the Saltpan Sprint: grab flags, jump logs, dodge boulders and reach each checkpoint for more time.
+A mid-80s style pixel-art off-road racer for the browser. Race the clock over three courses: grab
+flags, jump logs, dodge boulders and reach each checkpoint for more time.
 
 Play it: <https://milesburton.com/buggy-racer-2027/>
 
-- **Arrow keys or WASD**: up to accelerate, down to brake, left and right to steer. **Enter** starts.
-  **M** toggles sound.
-- **Touch**: hold to drive, the left and right thirds of the screen steer, two fingers brake.
-- Flags score points; collect the five colours in order (red, yellow, blue, white, green) for a bonus.
-- Logs launch you into the air, clearing rocks beyond them. A rock tips you onto two wheels; a second
-  one while tipped is a crash. Boulders and roadside scenery always crash you.
+## Courses
 
-This is an original game in a classic genre. The course, buggy, scenery, font, sounds and screens
-are all our own; nothing is copied from any existing game.
+| Course | Character |
+| --- | --- |
+| Saltpan Sprint | Salt flat and red mesas; a forgiving clock |
+| Redrock Climb | Steep, twisting canyon; a tighter clock |
+| Breakwater Dash | Long coast road with sweeping bends; the tightest clock |
 
-## How it works
+## Controls
 
-- `src/core/` is pure and deterministic at 60 ticks per second. Courses are built from a seeded
-  generator that always leaves one lane clear and spaces obstacles far enough apart to react.
-- `src/core/autopilot.ts` drives the title-screen demo, and the tests use it to prove the course can
-  be finished without crashing.
-- `src/render.ts` is a classic pseudo-3D road: each segment is projected to a strip, nearest first,
-  then sprites are drawn back to front. Everything is drawn at 320x200 and scaled up without smoothing.
-- `src/art.ts` holds the pixel art and a 3x5 pixel font as text, checked by tests. Sounds are
-  synthesised at runtime with Web Audio (`src/audio.ts`).
+| Action | Keyboard | Touch |
+| --- | --- | --- |
+| Choose a course | Left and right, or 1 to 3 | Tap the side edges of the title screen |
+| Start | Enter or Space | Tap the middle |
+| Drive and brake | Up and down, or W and S | Hold to drive; two fingers brake |
+| Steer | Left and right, or A and D | Hold the left or right third |
+| Pause | P or Escape | Tap the button at the top left |
+| Sound | M | |
 
-```
+Flags score points; collect the five colours in order (the HUD shows the next one) for a bonus. Logs
+launch you into the air, clearing rocks beyond them. A rock tips you onto two wheels; a second one
+while tipped is a crash. Boulders and roadside scenery always crash you. Your best score on each
+course is kept in the browser.
+
+Add `?autopilot` to the address to watch the computer drive a whole race (its scores are not kept).
+
+## Developing
+
+```sh
 npm ci
 npm run dev        # develop
-npm test           # core and art tests, including an autopilot run of the whole course
+npm run check      # format, lint, types, docs lint and tests with coverage
+npx playwright install chromium   # once
+npm run e2e        # build and play it in a browser
 npm run build      # dist/index.html (single file, works from file://)
 ```
 
-## Standards
+The documentation site is in `docs/site/` (`npm ci && npm run dev` there). It covers the design,
+[how the code is laid out](docs/site/src/content/docs/reference/architecture.md) and
+[what is left for later](docs/site/src/content/docs/reference/roadmap.md).
 
-Same as Pebblefolk and ski-run: Conventional Commits enforced by a `commit-msg` hook, a `pre-commit`
-hook running format, lint (no `any`, no `Math.random`), types, Markdown lint and tests. CI adds
-coverage thresholds, the build, `npm audit` (high), a clean-tree check and a gitleaks secret scan;
-deploy to GitHub Pages needs every one.
+This is an original game in a classic genre. The courses, buggy, scenery, font, sounds and screens
+are all our own; nothing is copied from any existing game.
