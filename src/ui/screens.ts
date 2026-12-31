@@ -22,12 +22,12 @@ const drawTitle = (g: CanvasRenderingContext2D, s: Session, flash: boolean, touc
   line(g, `COURSE ${s.selected + 1} OF ${s.courses.length}`, 84, "#b4b4be");
   const best = s.best[course.id] ?? 0;
   line(g, best > 0 ? `BEST ${best}` : "NOT RACED YET", 94, "#f8d028");
-  if (flash) line(g, touch ? "TAP TO RACE" : "PRESS ENTER TO RACE", 112);
+  if (flash) line(g, touch ? "PRESS START TO RACE" : "PRESS ENTER TO RACE", 112);
   line(g, "GRAB FLAGS, JUMP LOGS, BEAT THE CLOCK", 132, "#48b83c");
   if (touch) {
-    line(g, "TAP THE SIDE EDGES TO CHANGE COURSE", 150, "#b4b4be");
-    line(g, "HOLD TO DRIVE, LEFT AND RIGHT STEER", 160, "#b4b4be");
-    line(g, "TWO FINGERS BRAKE, TOP LEFT PAUSES", 170, "#b4b4be");
+    line(g, "STEER TO CHOOSE A COURSE", 150, "#b4b4be");
+    line(g, "HOLD GO TO DRIVE, STOP TO BRAKE", 160, "#b4b4be");
+    line(g, "< AND > STEER", 170, "#b4b4be");
   } else {
     line(g, "LEFT/RIGHT OR 1-3: CHOOSE COURSE", 150, "#b4b4be");
     line(g, "ARROWS OR WASD: DRIVE AND BRAKE", 160, "#b4b4be");
@@ -39,8 +39,8 @@ const drawPaused = (g: CanvasRenderingContext2D, touch: boolean) => {
   panel(g, 56, 80);
   line(g, "PAUSED", 66, "#f8d028", 4);
   if (touch) {
-    line(g, "TAP TO CARRY ON", 100);
-    line(g, "TAP TOP LEFT TO QUIT", 112, "#b4b4be");
+    line(g, "RESUME TO CARRY ON", 100);
+    line(g, "OR RESTART, OR QUIT", 112, "#b4b4be");
   } else {
     line(g, "P OR ENTER TO CARRY ON", 100);
     line(g, "R: RESTART   Q: QUIT", 112, "#b4b4be");
@@ -59,8 +59,8 @@ const drawResult = (g: CanvasRenderingContext2D, s: Session, touch: boolean) => 
   else if (s.newBest) line(g, "NEW BEST!", 113, "#e8701c");
   else line(g, `BEST ${s.best[courseOf(s).id] ?? 0}`, 113, "#b4b4be");
   if (touch) {
-    line(g, "TAP LEFT: RACE AGAIN", 130);
-    line(g, "TAP RIGHT: COURSES", 140);
+    line(g, "AGAIN: ONE MORE GO", 130);
+    line(g, "COURSES: PICK ANOTHER", 140);
   } else {
     line(g, "R: RACE AGAIN", 130);
     line(g, "ENTER: COURSES", 140);

@@ -1,9 +1,10 @@
 import type { Controls } from "../engine/race.ts";
+import { type Pad, PADS } from "./pads.ts";
 import type { Action, Mode } from "./session.ts";
 
-// Turns keys and fingers into driving controls and menu actions.
+// Turns keys, pads and taps on the picture into driving controls and menu actions.
 
-/** A finger on the screen, as fractions of the picture (0 to 1). */
+/** A tap on the picture, as fractions of the picture (0 to 1). */
 export type Point = { readonly x: number; readonly y: number };
 
 export const keyName = (key: string): string => (key.length === 1 ? key.toLowerCase() : key);
@@ -15,22 +16,33 @@ const steerFor = (left: boolean, right: boolean): -1 | 0 | 1 => {
   return left ? -1 : 1;
 };
 
-/** The pause button's corner, under the score. */
-const inPauseZone = (p: Point): boolean => p.x < 0.15 && p.y < 0.3;
+const KEY_PADS: Readonly<Record<Pad, readonly string[]>> = {
+  left: ["ArrowLeft", "a"],
+  right: ["ArrowRight", "d"],
+  brake: ["ArrowDown", "s"],
+  gas: ["ArrowUp", "w"],
+};
 
-/** Holding drives, the outer thirds steer and a second finger brakes. */
-export const controlsFrom = (keys: ReadonlySet<string>, fingers: readonly Point[]): Controls => {
-  const [first] = fingers.filter((p) => !inPauseZone(p));
-  const brake = either(keys, "ArrowDown", "s") || fingers.length > 1;
-  const left = either(keys, "ArrowLeft", "a");
-  const right = either(keys, "ArrowRight", "d");
-  const touched = first ? steerFor(first.x < 1 / 3, first.x > 2 / 3) : 0;
+/** Every pad that is down, whether by finger or by its key: what drives and what lights up. */
+export const pressedPads = (keys: ReadonlySet<string>, pads: ReadonlySet<Pad>): ReadonlySet<Pad> =>
+  new Set(PADS.filter((pad) => pads.has(pad) || either(keys, ...KEY_PADS[pad])));
+
+export const controlsFrom = (keys: ReadonlySet<string>, pads: ReadonlySet<Pad>): Controls => {
+  const down = pressedPads(keys, pads);
   return {
-    throttle: either(keys, "ArrowUp", "w") || (first !== undefined && !brake),
-    brake,
-    steer: left || right ? steerFor(left, right) : touched,
+    throttle: down.has("gas"),
+    brake: down.has("brake"),
+    steer: steerFor(down.has("left"), down.has("right")),
   };
 };
+
+/** The pads that stand for some controls, to show the autopilot's hands and feet. */
+export const padsFor = (c: Controls): ReadonlySet<Pad> =>
+  new Set(
+    PADS.filter(
+      (pad) => ({ left: c.steer < 0, right: c.steer > 0, brake: c.brake, gas: c.throttle })[pad]
+    )
+  );
 
 const COMMON: Readonly<Record<string, Action>> = { Enter: "confirm", " ": "confirm" };
 
@@ -57,7 +69,8 @@ export const tapAction = (p: Point, mode: Mode): Action | undefined => {
     if (p.x < 0.2) return "previous";
     return p.x > 0.8 ? "next" : "confirm";
   }
-  if (mode === "racing") return inPauseZone(p) ? "pause" : undefined;
-  if (mode === "paused") return inPauseZone(p) ? "quit" : "confirm";
+  // Driving is for the pedals and wheel: a stray touch on the road does nothing.
+  if (mode === "racing") return undefined;
+  if (mode === "paused") return "confirm";
   return p.x < 0.5 ? "retry" : "quit";
 };

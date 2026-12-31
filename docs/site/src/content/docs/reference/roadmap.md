@@ -13,5 +13,6 @@ This is a foundation. Left for later, on purpose:
 - Obstacles that move.
 - Rival buggies, a championship, best times and ghost laps.
 - Music, richer engine and surface sounds, dust.
-- Touch: visible steering areas and a portrait layout. Gamepad and key remapping.
-- Text for screen readers; everything is currently drawn on the canvas.
+- Controls: a high/low gear lever (needs engine support), dragging the wheel for analogue steering,
+  vibration. Gamepad and key remapping.
+- Text for screen readers; the controls are labelled, but the game itself is drawn on the canvas.

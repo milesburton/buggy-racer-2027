@@ -7,7 +7,7 @@ description: How the code is laid out.
 | --- | --- |
 | `src/engine/` | Pure rules: courses, routes, one-tick `step`, autopilot, progress. No DOM, no I/O |
 | `src/render/` | Pixel art and drawing: road, scenery, structures, the 3D loop, buggy, text |
-| `src/ui/` | Screen state, input, address options, HUD, screens, audio, storage, styles |
+| `src/ui/` | Screen state, input, cabinet controls (`pads.ts` pure, `cabinet.ts` DOM), address options, HUD, screens, audio, storage, styles |
 | `src/main.ts` | Wiring and the frame loop |
 | `scripts/` | Route maps and screenshots for the docs |
 

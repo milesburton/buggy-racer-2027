@@ -2,7 +2,7 @@ import { mkdir, rm, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { chromium, type Browser, type Page } from "@playwright/test";
 import { preview } from "vite";
-import { type Scene, SCENES, type State, type Step } from "./scenes.ts";
+import { type Scene, SCENES, SCREENS, type State, type Step } from "./scenes.ts";
 
 // HOW to photograph: serve the built game, run each scene on a clock we control, save a picture.
 
@@ -26,16 +26,14 @@ const perform = async (page: Page, step: Step) => {
   if ("press" in step) await page.keyboard.press(step.press);
   else if ("hold" in step) await page.keyboard.down(step.hold);
   else if ("release" in step) await page.keyboard.up(step.release);
-  else if ("tap" in step) await page.touchscreen.tap(...step.tap);
   else if ("wait" in step) await page.clock.runFor(step.wait);
   else await advanceUntil(page, step.until, step.within ?? 45_000);
 };
 
 const shoot = async (browser: Browser, base: string, scene: Scene) => {
+  // Without a cabinet asked for, a window that makes the picture exactly 640x400.
   const context = await browser.newContext(
-    scene.touch
-      ? { viewport: { width: 844, height: 390 }, hasTouch: true }
-      : { viewport: { width: 640, height: 400 } }
+    scene.cabinet ? SCREENS[scene.cabinet] : { viewport: { width: 872, height: 408 } }
   );
   const page = await context.newPage();
   const errors: string[] = [];
@@ -48,7 +46,8 @@ const shoot = async (browser: Browser, base: string, scene: Scene) => {
   await page.goto(`${base}?${scene.query ?? ""}`);
   await page.clock.runFor(200);
   for (const step of scene.steps) await perform(page, step);
-  await page.screenshot({ path: `${OUT}/${scene.name}.png` });
+  const path = `${OUT}/${scene.name}.png`;
+  await (scene.cabinet ? page : page.locator("#screen")).screenshot({ path });
   await context.close();
   if (errors.length > 0) throw new Error(`console errors: ${errors.join("; ")}`);
 };

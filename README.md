@@ -25,14 +25,18 @@ The pictures are taken from the game by a script on every build.
 
 ## Controls
 
-| Action | Keyboard | Touch |
+| Action | Keyboard | On screen |
 | --- | --- | --- |
-| Choose a course | Left and right, or 1 to 3 | Tap the side edges of the title screen |
-| Start | Enter or Space | Tap the middle |
-| Drive and brake | Up and down, or W and S | Hold to drive; two fingers brake |
-| Steer | Left and right, or A and D | Hold the left or right third |
-| Pause | P or Escape | Tap the button at the top left |
-| Sound | M | |
+| Choose a course | Left and right, or 1 to 3 | Steering rocker |
+| Start | Enter or Space | START or GO |
+| Accelerate and brake | Up and down, or W and S | GO and STOP pedals |
+| Steer | Left and right, or A and D | Steering rocker |
+| Pause | P or Escape | PAUSE |
+| Sound | M | SOUND |
+
+The cabinet controls work by touch or mouse, in portrait and landscape.
+
+<img src="https://milesburton.com/buggy-racer-2027/docs/shots/landscape-race.png" alt="Cabinet controls on a phone held sideways" width="600">
 
 Choose a fork by being on that side of the road when you reach it. Take a loop fast or fall off it.
 Drive through gates in a row, use side ramps to go up on two wheels, and keep to the middle on

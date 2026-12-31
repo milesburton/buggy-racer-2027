@@ -6,10 +6,12 @@ import { drawBuggy } from "./render/buggy.ts";
 import { drawScene, HEIGHT, WIDTH } from "./render/scene.ts";
 import { loadSprites } from "./render/sprites.ts";
 import { createAudio } from "./ui/audio.ts";
+import { createCabinet } from "./ui/cabinet.ts";
 import { drawHud } from "./ui/hud.ts";
-import { controlsFrom, keyAction, keyName, tapAction } from "./ui/input.ts";
+import { controlsFrom, keyAction, keyName, padsFor, pressedPads, tapAction } from "./ui/input.ts";
 import { listen } from "./ui/listeners.ts";
 import { options } from "./ui/options.ts";
+import { LAMPS, padAction } from "./ui/pads.ts";
 import { drawScreen } from "./ui/screens.ts";
 import { type Action, act, courseOf, createSession, type Session, tick } from "./ui/session.ts";
 import { loadBest, saveBest, type Store } from "./ui/storage.ts";
@@ -33,6 +35,9 @@ const courses = courseSpecs.map(buildCourse);
 const sprites = loadSprites();
 const audio = createAudio();
 const asked = options(location.search);
+const area = document.getElementById("cabinet")!;
+const cabinet = createCabinet(area);
+let muted = false;
 
 let session: Session = createSession(
   courses,
@@ -55,16 +60,21 @@ const perform = (action: Action | undefined) => {
   session = act(session, action);
 };
 
-const held = listen(canvas.parentElement!, canvas, {
+const toggleSound = () => {
+  muted = audio.toggleMute();
+};
+
+const held = listen(area, canvas, {
   key: (key) => {
     audio.start();
-    if (keyName(key) === "m") audio.toggleMute();
+    if (keyName(key) === "m") toggleSound();
     perform(keyAction(key, session.mode));
   },
-  tap: (point) => {
-    audio.start();
-    perform(tapAction(point, session.mode));
-  },
+  tap: (point) => perform(tapAction(point, session.mode)),
+  pad: (pad) => perform(padAction(pad, session.mode)),
+  lamp: (place) => perform(LAMPS[session.mode][place]?.action),
+  sound: toggleSound,
+  gesture: audio.start,
   away: () => {
     if (session.mode === "racing") perform("pause");
   },
@@ -72,7 +82,7 @@ const held = listen(canvas.parentElement!, canvas, {
 
 const advance = () => {
   const before = session;
-  session = tick(before, controlsFrom(held.keys(), held.fingers()));
+  session = tick(before, controlsFrom(held.keys(), held.pads()));
   if (before.mode !== "racing") return;
   audio.play(session.race.events);
   if (session.newBest && !before.newBest) saveBest(store, courseOf(session).id, session.race.score);
@@ -118,11 +128,17 @@ const report = () => {
   });
 };
 
-/** A tap starts the race, but only holding drives it: say so to a touch player sat still. */
-const holdHint = (): string =>
-  held.touched() && held.fingers().length === 0 && session.race.speed === 0 && !session.autopilot
-    ? "HOLD TO DRIVE"
+/** Only the pedal drives: say so to a touch player sat still. */
+const pedalHint = (): string =>
+  held.touched() && !held.pads().has("gas") && session.race.speed === 0 && !session.autopilot
+    ? "HOLD GO TO DRIVE"
     : "";
+
+/** The pads shown pressed: the player's, or the computer's while it races. */
+const lit = () =>
+  session.autopilot && session.mode === "racing"
+    ? padsFor(session.input)
+    : pressedPads(held.keys(), held.pads());
 
 const draw = () => {
   const { race, mode } = session;
@@ -132,10 +148,9 @@ const draw = () => {
   if (mode !== "title")
     drawHud(g, race, {
       best: session.best[courseOf(session).id] ?? 0,
-      message: mode === "racing" ? session.message || holdHint() : "",
+      message: mode === "racing" ? session.message || pedalHint() : "",
       flash,
       autopilot: session.autopilot !== null,
-      pauseButton: held.touched(),
       progress: mode !== "over",
     });
   drawScreen(g, session, (frames >> 5) % 2 === 0, held.touched());
@@ -151,6 +166,7 @@ const frame = (now: number) => {
   }
   audio.engine(session.race.speed / MAX_SPEED, session.mode === "racing");
   draw();
+  cabinet.show(session.mode, lit(), muted);
   report();
   requestAnimationFrame(frame);
 };

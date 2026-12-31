@@ -7,17 +7,23 @@ export type Step =
   | { readonly press: string }
   | { readonly hold: string }
   | { readonly release: string }
-  | { readonly tap: readonly [number, number] }
   /** Let game time pass, in milliseconds. */
   | { readonly wait: number }
   /** Let game time pass until the state matches. Never matching fails the run. */
   | { readonly until: (s: State) => boolean; readonly within?: number };
 
+export const SCREENS = {
+  desktop: { viewport: { width: 1280, height: 720 } },
+  landscape: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true },
+  portrait: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+} as const;
+
 export type Scene = {
   /** The file name, without `.png`. */
   readonly name: string;
   readonly query?: string;
-  readonly touch?: boolean;
+  /** Photograph the whole cabinet on this screen; otherwise the picture alone. */
+  readonly cabinet?: keyof typeof SCREENS;
   readonly steps: readonly Step[];
 };
 
@@ -79,6 +85,24 @@ const obstacleScenes: readonly Scene[] = [
   ride("obstacle-bridge", "redrock", "r", { until: (s) => s["zone"] === "bridge" }, { wait: 500 }),
 ];
 
+/** The controls around the screen: resting, pressed (the keys light them), and paused. */
+const cabinetScenes = (cabinet: keyof typeof SCREENS): readonly Scene[] => {
+  const driving: readonly Step[] = [start, { hold: "ArrowUp" }, { wait: 1800 }];
+  return [
+    { name: `${cabinet}-title`, cabinet, steps: [{ wait: 2500 }] },
+    {
+      name: `${cabinet}-race`,
+      cabinet,
+      steps: [...driving, { hold: "ArrowLeft" }, { wait: 120 }],
+    },
+    {
+      name: `${cabinet}-paused`,
+      cabinet,
+      steps: [...driving, { press: "p" }, { release: "ArrowUp" }, { wait: 100 }],
+    },
+  ];
+};
+
 export const SCENES: readonly Scene[] = [
   { name: "title", steps: [{ wait: 2500 }] },
   ...courseScenes,
@@ -123,6 +147,5 @@ export const SCENES: readonly Scene[] = [
       },
     ],
   },
-  { name: "touch-title", touch: true, steps: [{ tap: [640, 200] }, { wait: 300 }] },
-  { name: "touch-race", touch: true, steps: [{ tap: [422, 200] }, { wait: 1800 }] },
+  ...(["desktop", "landscape", "portrait"] as const).flatMap(cabinetScenes),
 ];
