@@ -55,7 +55,8 @@ Pier or Bay:
 
 Hit a loop at 65% of top speed (117 km/h) or more and you go round, for 3000 points. The mark on the
 speed bar shows what you need. Any slower and the buggy climbs part of the way, drops off and loses
-time. There is no steering in a loop.
+time. There is no steering in a loop. The camera draws back to hold the whole ring while the buggy
+goes round it, then closes in again.
 
 ### The Saltpan Sprint loop
 

@@ -16,6 +16,7 @@ export const SCREENS = {
   desktop: { viewport: { width: 1280, height: 720 } },
   landscape: { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true },
   portrait: { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+  small: { viewport: { width: 320, height: 568 }, hasTouch: true, isMobile: true },
 } as const;
 
 export type Scene = {
@@ -147,5 +148,5 @@ export const SCENES: readonly Scene[] = [
       },
     ],
   },
-  ...(["desktop", "landscape", "portrait"] as const).flatMap(cabinetScenes),
+  ...(["desktop", "landscape", "portrait", "small"] as const).flatMap(cabinetScenes),
 ];

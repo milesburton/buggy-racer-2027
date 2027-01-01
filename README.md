@@ -39,6 +39,7 @@ The cabinet controls work by touch or mouse, in portrait and landscape.
 <img src="https://milesburton.com/buggy-racer-2027/docs/shots/landscape-race.png" alt="Cabinet controls on a phone held sideways" width="600">
 
 Choose a fork by being on that side of the road when you reach it. Take a loop fast or fall off it.
+Jumps, splashes and clean runs through tunnels and over bridges score too.
 Drive through gates in a row, use side ramps to go up on two wheels, and keep to the middle on
 bridges. Your best score on each course is kept in the browser.
 

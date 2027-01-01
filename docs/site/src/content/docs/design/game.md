@@ -26,6 +26,9 @@ the top and the control deck sits below it. A keyboard lights the same controls.
 | After a race | R, Enter | AGAIN, COURSES |
 | Sound | M | SOUND |
 
+The wheel winds on over a tenth of a second, so a tap nudges, and steering is at full strength from
+about 113 km/h.
+
 Several fingers work at once, and one can slide between the two halves of the rocker. A touch on the
 road does nothing while racing. With Tab, each control takes focus; Enter or Space works it, and
 holding either holds a pedal.
@@ -36,6 +39,10 @@ holding either holds a pedal.
 
 ![The cabinet with a keyboard](/buggy-racer-2027/docs/shots/desktop-race.png)
 
+On a narrow picture the lettering is doubled and the screens say less.
+
+![The title on a small phone](/buggy-racer-2027/docs/shots/small-title.png)
+
 ## Scoring
 
 | For | Points |
@@ -43,10 +50,17 @@ holding either holds a pedal.
 | Distance | 10 a segment |
 | Flag | 150 |
 | All five flag colours in order | 2000 |
-| Gates | 250, then 500, 750 and so on while unbroken, up to 2000 |
+| Gates | 150, then 300, 450 and so on while unbroken, up to 750 |
+| Jumping a log | 400 |
 | Side ramp | 500 |
-| Loop | 3000 |
+| Splashing through water | 1000 |
+| Crossing a narrow bridge without falling | 1500 |
+| Leaving a tunnel without touching a wall | 2500 |
+| Loop | 2500 |
 | Time left at the finish | 500 a second |
+
+The values are set so that no route through a course is worth much more than another; a test drives
+all four with the autopilot. Where there is height to spare, cards on the side panels show them.
 
 ## Screens
 

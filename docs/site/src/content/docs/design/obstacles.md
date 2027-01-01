@@ -19,7 +19,7 @@ Drive between the posts. Each one in a row is worth more; missing one starts aga
 
 ## Logs
 
-Throw the buggy into the air, clearing rocks, water and side ramps. You cannot steer until you land.
+Throw the buggy into the air, clearing rocks, water and side ramps. You cannot steer until you land. Each jump scores.
 
 ![Logs](/buggy-racer-2027/docs/shots/obstacle-log.png)
 
@@ -43,19 +43,19 @@ Always a crash.
 
 ## Water
 
-A splash that costs much of your speed. Bad just before a loop.
+A splash that scores well but costs much of your speed. Bad just before a loop.
 
 ![Water](/buggy-racer-2027/docs/shots/obstacle-water.png)
 
 ## Tunnels
 
-Walls instead of verges: touching one scrapes off speed.
+Walls instead of verges: touching one scrapes off speed. A clean run through pays a bonus.
 
 ![Tunnels](/buggy-racer-2027/docs/shots/obstacle-tunnel-mouth.png)
 
 ## Narrow bridges
 
-The road narrows. Over the edge is a crash into the water.
+The road narrows. Over the edge is a crash into the water; crossing pays a bonus.
 
 ![Narrow bridges](/buggy-racer-2027/docs/shots/obstacle-bridge.png)
 
