@@ -3,7 +3,7 @@ import { buildCourse } from "./engine/course.ts";
 import { courseSpecs } from "./engine/courses.ts";
 import { LOOP_LENGTH, MAX_SPEED, SEGMENT_LENGTH, TICKS_PER_SECOND } from "./engine/rules.ts";
 import { drawBuggy } from "./render/buggy.ts";
-import { drawScene, HEIGHT, WIDTH } from "./render/scene.ts";
+import { buggyPose, drawScene, HEIGHT, WIDTH } from "./render/scene.ts";
 import { loadSprites } from "./render/sprites.ts";
 import { createAudio } from "./ui/audio.ts";
 import { createCabinet } from "./ui/cabinet.ts";
@@ -21,6 +21,9 @@ canvas.width = WIDTH;
 canvas.height = HEIGHT;
 const g = canvas.getContext("2d")!;
 g.imageSmoothingEnabled = false;
+
+/** Picture width, in CSS pixels, under which the lettering is doubled. */
+const COMPACT_BELOW = 480;
 
 const browserStore = (): Store | undefined => {
   try {
@@ -144,7 +147,9 @@ const draw = () => {
   const { race, mode } = session;
   const flash = (frames >> 3) % 2 === 0;
   drawScene(g, sprites, race);
-  drawBuggy(g, sprites.buggy, race, session.input.steer, flash);
+  drawBuggy(g, sprites.buggy, race, session.input.steer, flash, buggyPose(race));
+  // A picture this narrow makes the smallest lettering unreadable.
+  const compact = canvas.clientWidth < COMPACT_BELOW;
   if (mode !== "title")
     drawHud(g, race, {
       best: session.best[courseOf(session).id] ?? 0,
@@ -152,8 +157,9 @@ const draw = () => {
       flash,
       autopilot: session.autopilot !== null,
       progress: mode !== "over",
+      compact,
     });
-  drawScreen(g, session, (frames >> 5) % 2 === 0, held.touched());
+  drawScreen(g, session, (frames >> 5) % 2 === 0, held.touched(), compact);
 };
 
 const frame = (now: number) => {

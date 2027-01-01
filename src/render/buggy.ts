@@ -1,5 +1,6 @@
 import type { Race } from "../engine/race.ts";
 import { PLAYER_Z } from "../engine/rules.ts";
+import type { Pose } from "./loopcam.ts";
 import { CAMERA_DEPTH, HEIGHT, WIDTH } from "./scene.ts";
 import type { Sprite } from "./sprites.ts";
 
@@ -16,14 +17,30 @@ const drawSplash = (g: CanvasRenderingContext2D, x: number, y: number, age: numb
   }
 };
 
+/** Standing on the ring, rolled over with the track. */
+const drawOnLoop = (g: CanvasRenderingContext2D, buggy: Sprite, pose: Pose) => {
+  const bw = Math.round(buggy.width * 2 * pose.scale);
+  const bh = Math.round(buggy.height * 2 * pose.scale);
+  g.save();
+  g.translate(Math.round(pose.x), Math.round(pose.y));
+  g.rotate(pose.roll);
+  g.drawImage(buggy, -Math.round(bw / 2), -bh, bw, bh);
+  g.restore();
+};
+
 /** The buggy: bobbing off-road, lifted while airborne, on two wheels, or spinning in a crash. */
 export const drawBuggy = (
   g: CanvasRenderingContext2D,
   buggy: Sprite,
   r: Race,
   steer: -1 | 0 | 1,
-  flash: boolean
+  flash: boolean,
+  pose?: Pose
 ): void => {
+  if (pose) {
+    drawOnLoop(g, buggy, pose);
+    return;
+  }
   const bw = buggy.width * 2;
   const bh = buggy.height * 2;
   const bump = Math.abs(r.x) > 1 && r.speed > 0 ? (r.tick >> 2) % 2 : 0;

@@ -3,7 +3,7 @@ import { type Race, segmentAt } from "../engine/race.ts";
 import type { Fork } from "../engine/route.ts";
 import { LOOP_LENGTH, LOOP_RADIUS, PLAYER_Z, ROAD_WIDTH, SEGMENT_LENGTH } from "../engine/rules.ts";
 import { drawFloor, drawRing } from "./loop.ts";
-import { type Camera, pitchAt, trackAt, upAt } from "./project3d.ts";
+import { loopCamera, loopPose, type Pose } from "./loopcam.ts";
 import type { Sprite, Sprites } from "./sprites.ts";
 import {
   drawGantry,
@@ -326,31 +326,22 @@ const riding = (r: Race): number | undefined => {
   return past < PLAYER_Z ? LOOP_LENGTH + past : undefined;
 };
 
-/** Chases the buggy along the track, tipping back with it. */
-const chaseCamera = (s: number, x: number): Camera => {
-  const behind = s - PLAYER_Z;
-  const at = trackAt(behind);
-  const pitch = pitchAt(behind);
-  const up = upAt(pitch);
-  return {
-    pitch,
-    at: {
-      x: trackAt(s).x + x * ROAD_WIDTH,
-      y: at.y + up.y * CAMERA_HEIGHT,
-      z: at.z + up.z * CAMERA_HEIGHT,
-    },
-  };
-};
-
 const drawLoopRide = (g: CanvasRenderingContext2D, palette: Palette, r: Race, s: number) => {
-  const camera = chaseCamera(s, r.x);
+  const camera = loopCamera(s, r.x, CAMERA_DEPTH);
+  const lens = { ...LENS, focal: camera.focal };
   const tan = Math.tan(camera.pitch);
-  const horizon = Math.round(HEIGHT / 2 + tan * CAMERA_DEPTH * (HEIGHT / 2));
+  const horizon = Math.round(HEIGHT / 2 + tan * camera.focal * (HEIGHT / 2));
   const upright = Math.cos(camera.pitch) >= 0;
   drawSky(g, palette, horizon, upright ? 1 : -1);
   if (upright && Math.cos(camera.pitch) > 0.6) drawHorizon(g, palette, skyShift(r), horizon);
-  drawFloor(g, LENS, camera, palette);
-  drawRing(g, LENS, camera, palette);
+  drawFloor(g, lens, camera, palette);
+  drawRing(g, lens, camera, palette);
+};
+
+/** Where the buggy goes while on a loop; on the road it has its usual place. */
+export const buggyPose = (r: Race): Pose | undefined => {
+  const s = riding(r);
+  return s === undefined ? undefined : loopPose(s, r.x, LENS, { x: WIDTH / 2, y: HEIGHT - 12 });
 };
 
 /** A loop standing ahead on the road, placed by where the road is drawn there. */

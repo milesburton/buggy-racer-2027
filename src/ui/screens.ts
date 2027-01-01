@@ -67,14 +67,53 @@ const drawResult = (g: CanvasRenderingContext2D, s: Session, touch: boolean) => 
   }
 };
 
+/** For narrow pictures: fewer words, all at double size or more. */
+const drawSmallTitle = (
+  g: CanvasRenderingContext2D,
+  s: Session,
+  flash: boolean,
+  touch: boolean
+) => {
+  panel(g, 0, HEIGHT);
+  line(g, "BUGGY RACER", 10, "#f8d028", 4);
+  line(g, "2027", 36, "#e8701c", 4);
+  const course = courseOf(s);
+  line(g, `< ${course.name.toUpperCase()} >`, 72, "#f8f8f8", 3);
+  const best = s.best[course.id] ?? 0;
+  line(g, best > 0 ? `BEST ${best}` : "NOT RACED YET", 98, "#f8d028", 2);
+  if (flash) line(g, touch ? "PRESS START" : "PRESS ENTER", 122, "#f8f8f8", 3);
+  line(g, touch ? "STEER: PICK COURSE" : "ARROWS: PICK, DRIVE", 152, "#b4b4be", 2);
+  line(g, touch ? "HOLD GO TO DRIVE" : "P: PAUSE  M: SOUND", 168, "#b4b4be", 2);
+};
+
+const drawSmallPaused = (g: CanvasRenderingContext2D, touch: boolean) => {
+  panel(g, 52, 92);
+  line(g, "PAUSED", 62, "#f8d028", 5);
+  line(g, touch ? "RESUME, RESTART" : "P: CARRY ON", 100, "#f8f8f8", 2);
+  line(g, touch ? "OR QUIT" : "R: RESTART  Q: QUIT", 118, "#b4b4be", 2);
+};
+
+const drawSmallResult = (g: CanvasRenderingContext2D, s: Session, touch: boolean) => {
+  panel(g, 40, 120);
+  const won = s.race.outcome === "finished";
+  line(g, won ? "FINISHED!" : "TIME UP", 46, won ? "#48b83c" : "#d82828", 4);
+  line(g, `SCORE ${s.race.score}`, 74, "#f8f8f8", 3);
+  line(g, `FLAGS ${s.race.flags}`, 96, "#f8d028", 2);
+  const best = s.newBest ? "NEW BEST!" : `BEST ${s.best[courseOf(s).id] ?? 0}`;
+  line(g, s.autopilot ? "AUTOPILOT RUN" : best, 112, "#e8701c", 2);
+  line(g, touch ? "AGAIN OR COURSES" : "R: AGAIN", 132, "#f8f8f8", 2);
+  if (!touch) line(g, "ENTER: COURSES", 146, "#f8f8f8", 2);
+};
+
 /** Whatever lies over the road for the current mode. */
 export const drawScreen = (
   g: CanvasRenderingContext2D,
   s: Session,
   flash: boolean,
-  touch: boolean
+  touch: boolean,
+  compact: boolean
 ): void => {
-  if (s.mode === "title") drawTitle(g, s, flash, touch);
-  if (s.mode === "paused") drawPaused(g, touch);
-  if (s.mode === "over") drawResult(g, s, touch);
+  if (s.mode === "title") (compact ? drawSmallTitle : drawTitle)(g, s, flash, touch);
+  if (s.mode === "paused") (compact ? drawSmallPaused : drawPaused)(g, touch);
+  if (s.mode === "over") (compact ? drawSmallResult : drawResult)(g, s, touch);
 };
