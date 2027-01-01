@@ -9,5 +9,8 @@ export default defineConfig({
     command: `npm run preview -- --port ${port} --strictPort`,
     url: `http://localhost:${port}`,
   },
-  use: { baseURL: `http://localhost:${port}` },
+  use: {
+    baseURL: `http://localhost:${port}`,
+    launchOptions: { args: ["--mute-audio"] },
+  },
 });
