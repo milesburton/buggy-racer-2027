@@ -1,7 +1,7 @@
 import { drive, type Plan } from "../engine/autopilot.ts";
 import type { Course } from "../engine/course.ts";
 import { type Controls, type Event, IDLE, newRace, type Race, step } from "../engine/race.ts";
-import { TICKS_PER_SECOND } from "../engine/rules.ts";
+import { BRIDGE_BONUS, SPLASH_POINTS, TICKS_PER_SECOND, TUNNEL_BONUS } from "../engine/rules.ts";
 import type { Best } from "./storage.ts";
 
 // Which screen is showing and how it changes. Pure: main.ts does the sounds and saving.
@@ -110,7 +110,9 @@ const MESSAGES: Partial<Record<Event, Message>> = {
   checkpoint: ["EXTENDED TIME!", 1.2],
   "flag-run": ["FLAG RUN BONUS!", 1.2],
   "two-wheels": ["TWO WHEELS!", 1],
-  splash: ["SPLASH!", 0.8],
+  splash: [`SPLASH +${SPLASH_POINTS}`, 0.8],
+  "tunnel-clear": [`CLEAN TUNNEL +${TUNNEL_BONUS}`, 1.4],
+  "bridge-clear": [`BRIDGE CLEAR +${BRIDGE_BONUS}`, 1.4],
   crash: ["CRASH!", 0.8],
   fall: ["OFF THE BRIDGE!", 1.4],
   loop: ["HOLD ON!", 0.8],

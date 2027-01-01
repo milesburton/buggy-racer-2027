@@ -3,6 +3,7 @@ import { buildRoute, type Route, type Side, sideOf } from "./route.ts";
 import {
   ACCEL,
   BRAKE,
+  BRIDGE_BONUS,
   CAR_HALF_WIDTH,
   CENTRIFUGAL,
   CLEARS_LOW,
@@ -14,6 +15,7 @@ import {
   GATE_COMBO_LIMIT,
   GATE_POINTS,
   GRAVITY,
+  JUMP_POINTS,
   JUMP_SPEED,
   KICKER_POINTS,
   KICKER_SECONDS,
@@ -26,10 +28,14 @@ import {
   POINTS_PER_SEGMENT,
   SCRAPE_DRAG,
   SEGMENT_LENGTH,
+  SPLASH_POINTS,
   SPLASH_SECONDS,
   STEER,
+  STEER_GRIP,
+  STEER_RAMP_TICKS,
   TIME_BONUS_PER_SECOND,
   TIP_SECONDS,
+  TUNNEL_BONUS,
   TUNNEL_EDGE,
   WATER_DRAG,
   X_LIMIT,
@@ -54,6 +60,8 @@ export type Event =
   | "two-wheels"
   | "gate"
   | "splash"
+  | "tunnel-clear"
+  | "bridge-clear"
   | "loop"
   | "loop-done"
   | "loop-fail"
@@ -82,6 +90,10 @@ export type Race = {
   readonly z: number;
   readonly x: number;
   readonly speed: number;
+  /** How far the wheel is turned, -1 to 1. */
+  readonly wheel: number;
+  /** No scrape or fall yet in the tunnel or on the bridge being driven. */
+  readonly clean: boolean;
   /** Height above the road while jumping. */
   readonly air: number;
   readonly airSpeed: number;
@@ -115,6 +127,8 @@ export const newRace = (course: Course): Race => ({
   z: 0,
   x: 0,
   speed: 0,
+  wheel: 0,
+  clean: false,
   air: 0,
   airSpeed: 0,
   tipTicks: 0,
@@ -232,11 +246,24 @@ const applyHit = (e: Effects, { key, thing }: Hit): Effects => {
       return gate(use(e, key), thing);
     case "log":
       if (e.air > 0) return e;
-      return emit({ ...use(e, key), air: 1, airSpeed: JUMP_SPEED * (e.speed / MAX_SPEED) }, "jump");
+      return emit(
+        {
+          ...use(e, key),
+          air: 1,
+          airSpeed: JUMP_SPEED * (e.speed / MAX_SPEED),
+          score: e.score + JUMP_POINTS,
+        },
+        "jump"
+      );
     case "water":
       if (e.air > 0) return e;
       return emit(
-        { ...use(e, key), speed: e.speed * WATER_DRAG, splashTicks: seconds(SPLASH_SECONDS) },
+        {
+          ...use(e, key),
+          speed: e.speed * WATER_DRAG,
+          splashTicks: seconds(SPLASH_SECONDS),
+          score: e.score + SPLASH_POINTS,
+        },
         "splash"
       );
     case "kicker":
@@ -268,6 +295,25 @@ const fallOff = (e: Effects, seg: Segment): Effects => {
   const over = seg.zone === "bridge" && seg.width < 1 && Math.abs(e.x) > seg.width;
   if (!over || e.air > 0 || e.crashTicks > 0) return e;
   return emit(crash({ ...e, x: 0, splashTicks: seconds(SPLASH_SECONDS) }), "fall");
+};
+
+/** The wheel winds on over a few ticks and springs back at once. */
+const turn = (wheel: number, steer: Controls["steer"]): number => {
+  if (steer === 0) return 0;
+  const from = Math.sign(wheel) === steer ? Math.abs(wheel) : 0;
+  return steer * Math.min(1, from + 1 / STEER_RAMP_TICKS);
+};
+
+/** Pays out for a tunnel or bridge left without a scrape or a fall. */
+const zoneExit = (
+  e: Effects,
+  from: Segment["zone"],
+  to: Segment["zone"],
+  clean: boolean
+): Effects => {
+  if (!from || from === to || !clean || e.crashTicks > 0) return e;
+  const bonus = from === "tunnel" ? TUNNEL_BONUS : BRIDGE_BONUS;
+  return emit({ ...e, score: e.score + bonus }, `${from}-clear`);
 };
 
 type Clock = {
@@ -339,7 +385,9 @@ const driveOn = (r: Race, c: Controls): Race => {
   const speed = newSpeed(r, c, seg);
   const ratio = speed / MAX_SPEED;
   const steerPower = r.tipTicks > 0 ? 0.5 : 1;
-  const steering = r.crashTicks > 0 || r.air > 0 ? 0 : c.steer * STEER * steerPower * ratio * DT;
+  const wheel = turn(r.wheel, c.steer);
+  const grip = Math.min(1, ratio * STEER_GRIP);
+  const steering = r.crashTicks > 0 || r.air > 0 ? 0 : wheel * STEER * steerPower * grip * DT;
   const limit = seg.zone === "tunnel" ? TUNNEL_EDGE : X_LIMIT;
   const x = clamp(r.x + steering - seg.curve * ratio * ratio * CENTRIFUGAL * DT, -limit, limit);
   const chosen: Race = { ...r, route: routeFor(r, x) };
@@ -364,7 +412,12 @@ const driveOn = (r: Race, c: Controls): Race => {
     events: [],
   };
   const hit = hitsUpTo(chosen, z, x).reduce(applyHit, moveAir(start));
-  const e = fallOff(hit, segmentAt(chosen.route, z));
+  const under = segmentAt(chosen.route, z);
+  const fallen = fallOff(hit, under);
+  const entered = under.zone !== undefined && under.zone !== seg.zone;
+  const scraped = under.zone === "tunnel" && Math.abs(fallen.x) >= TUNNEL_EDGE;
+  const e = zoneExit(fallen, seg.zone, under.zone, r.clean);
+  const clean = (entered || r.clean) && !scraped && e.crashTicks === 0;
   // After a crash the buggy is put back on the road where it stopped.
   const settledX = e.crashTicks === 1 ? clamp(e.x, -0.9, 0.9) : e.x;
   const loop: Loop | null =
@@ -376,6 +429,8 @@ const driveOn = (r: Race, c: Controls): Race => {
     ...e,
     ...settle(chosen, z, e.score, loop ? [...e.events, "loop"] : e.events),
     loop,
+    wheel,
+    clean,
     fell: r.fell && e.crashTicks > 0,
     air: loop ? 0 : e.air,
     x: settledX,

@@ -202,6 +202,7 @@ const GLYPHS: Record<string, string> = {
   "<": "..#/.#./#../.#./..#",
   ">": "#../.#./..#/.#./#..",
   ",": ".../.../.../.#./#..",
+  "+": ".../.#./###/.#./...",
 };
 
 /** The pixel rows of one character; unknown characters draw as a space. */
