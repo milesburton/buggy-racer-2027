@@ -1,3 +1,4 @@
+import { CARDS } from "./cards.ts";
 import { LAMPS, type Pad, padLabel, PADS } from "./pads.ts";
 import { lettering, WHEEL_PARTS, WHEEL_SIZE, wheelPart } from "./pixels.ts";
 import type { Mode } from "./session.ts";
@@ -29,6 +30,11 @@ export const createCabinet = (root: ParentNode): Cabinet => {
   );
   for (const el of root.querySelectorAll<HTMLElement>("[data-word]"))
     el.innerHTML = word(el.dataset["word"]!);
+  for (const [name, card] of Object.entries(CARDS)) {
+    const el = find(`[data-card="${name}"]`);
+    el.setAttribute("aria-label", card.label);
+    el.innerHTML = card.html;
+  }
   const pads = PADS.map((pad) => [pad, find(`[data-pad="${pad}"]`)] as const);
   const lamps = [...root.querySelectorAll<HTMLButtonElement>("[data-lamp]")];
   const sound = find("#sound");

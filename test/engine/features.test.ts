@@ -11,7 +11,12 @@ import {
 } from "../../src/engine/race.ts";
 import { buildRoute } from "../../src/engine/route.ts";
 import {
+  BRIDGE_BONUS,
+  JUMP_POINTS,
   LOOP_BONUS,
+  SPLASH_POINTS,
+  STEER_RAMP_TICKS,
+  TUNNEL_BONUS,
   LOOP_LENGTH,
   MAX_SPEED,
   SEGMENT_LENGTH,
@@ -172,5 +177,54 @@ describe("obstacles", () => {
     const scraped = run(atSpeed(newRace(tunnel)), 60, RIGHT).race;
     expect(scraped.x).toBe(TUNNEL_EDGE);
     expect(scraped.speed).toBeLessThan(MAX_SPEED);
+  });
+});
+
+describe("handling", () => {
+  const start = atSpeed(newRace(testCourse()));
+
+  it("winds the wheel on over a few ticks, and lets it spring back", () => {
+    const tap = run(start, 1, RIGHT).race;
+    const held = run(start, STEER_RAMP_TICKS + 1, RIGHT).race;
+    expect(tap.wheel).toBeCloseTo(1 / STEER_RAMP_TICKS);
+    expect(held.wheel).toBe(1);
+    expect(run(held, 1).race.wheel).toBe(0);
+    expect(run(held, 1, LEFT).race.wheel).toBeCloseTo(-1 / STEER_RAMP_TICKS);
+  });
+
+  it("steers fully well short of top speed", () => {
+    const moved = (speed: number) => {
+      const wound = { ...atSpeed(newRace(testCourse()), speed), wheel: 1 };
+      return run(wound, 1, RIGHT).race.x;
+    };
+    expect(moved(MAX_SPEED * 0.7)).toBeCloseTo(moved(MAX_SPEED));
+    expect(moved(MAX_SPEED * 0.25)).toBeLessThan(moved(MAX_SPEED) / 2);
+  });
+});
+
+describe("bonuses", () => {
+  const zoned = (zone: "tunnel" | "bridge") =>
+    testCourse({}, 400, 0, (i) => (i >= 10 && i < 20 ? { zone } : {}));
+
+  it("pays for leaving a tunnel or bridge cleanly", () => {
+    const tunnel = run(atSpeed(newRace(zoned("tunnel"))), 30);
+    const bridge = run(atSpeed(newRace(zoned("bridge"))), 30);
+    expect(tunnel.events).toContain("tunnel-clear");
+    expect(bridge.events).toContain("bridge-clear");
+    expect(tunnel.race.score - bridge.race.score).toBe(TUNNEL_BONUS - BRIDGE_BONUS);
+  });
+
+  it("pays nothing for a tunnel scraped on the way", () => {
+    const wide = { ...atSpeed(newRace(zoned("tunnel"))), x: 2 };
+    expect(run(wide, 30).events).not.toContain("tunnel-clear");
+  });
+
+  it("pays for jumping a log and for splashing through water", () => {
+    const hit = (kind: "log" | "water") =>
+      run(atSpeed(newRace(testCourse({ 10: [{ kind, x: 0, halfWidth: 0.4 }] }))), 20).race.score;
+    const plain = run(atSpeed(newRace(testCourse())), 20).race.score;
+    expect(hit("log") - plain).toBe(JUMP_POINTS);
+    // The water also slows the buggy, so it covers a segment or two less.
+    expect(hit("water") - plain).toBeGreaterThan(SPLASH_POINTS - 100);
   });
 });

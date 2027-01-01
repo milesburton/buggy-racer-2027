@@ -54,7 +54,7 @@ const shoot = async (browser: Browser, base: string, scene: Scene) => {
 
 const port = Number(process.env["PREVIEW_PORT"] ?? 4174);
 const server = await preview({ preview: { port, strictPort: true } });
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--mute-audio"] });
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 

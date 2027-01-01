@@ -119,6 +119,9 @@ const TAIL = 30;
 const LOOP_AT = 90;
 /** A jump off a log cannot be steered, so nothing lies within its flight. */
 export const JUMP_CLEARANCE = 50;
+const GAP = 18;
+/** Time to steer right across the road. */
+const PAIR_CLEARANCE = 30;
 
 const halfWidthOf: Record<ThingKind, number> = {
   flag: 0.1,
@@ -210,8 +213,11 @@ type StretchOptions = {
   readonly finish: boolean;
 };
 
-const gapAfter = (laid: readonly Thing[]): number =>
-  laid.some((t) => t.kind === "log") ? JUMP_CLEARANCE : 18;
+const gapAfter = (laid: readonly Thing[]): number => {
+  if (laid.some((t) => t.kind === "log")) return JUMP_CLEARANCE;
+  // Two boulders leave one lane, which the next pattern may have to be crossed from.
+  return laid.filter((t) => t.kind === "boulder").length > 1 ? PAIR_CLEARANCE : GAP;
+};
 
 type Placing = {
   readonly gap: number;

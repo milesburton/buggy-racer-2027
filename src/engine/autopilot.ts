@@ -24,7 +24,7 @@ const blocks = (t: Thing) => ["rock", "boulder", "tree", "cactus", "sign"].inclu
 const APPEAL: Partial<Record<Thing["kind"], number>> = {
   flag: 5,
   gate: 8,
-  water: -6,
+  water: 3,
   kicker: -2,
 };
 

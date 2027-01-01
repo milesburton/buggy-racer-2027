@@ -20,6 +20,10 @@ export const X_LIMIT = 2.4;
 
 /** Sideways speed (half-widths per second) at full steer and full speed. */
 export const STEER = 3.2;
+/** Ticks of holding a direction to reach full lock, so that a tap nudges. */
+export const STEER_RAMP_TICKS = 6;
+/** Steering reaches full strength at 1/STEER_GRIP of top speed, about 113 km/h. */
+export const STEER_GRIP = 1.6;
 /** How hard bends push the buggy outwards. */
 export const CENTRIFUGAL = 0.32;
 
@@ -52,14 +56,19 @@ export const LOOP_RADIUS = 3000;
 export const LOOP_LENGTH = 2 * Math.PI * LOOP_RADIUS;
 /** Slower than this at the foot of a loop and the buggy falls off. */
 export const LOOP_MIN_SPEED = MAX_SPEED * 0.65;
-export const LOOP_BONUS = 3000;
+export const LOOP_BONUS = 2500;
 
 /** A side ramp puts the buggy on two wheels for this long, for points. */
 export const KICKER_SECONDS = 1.6;
 export const KICKER_POINTS = 500;
 /** Each gate in an unbroken chain is worth this much more. */
-export const GATE_POINTS = 250;
-export const GATE_COMBO_LIMIT = 8;
+export const GATE_POINTS = 150;
+export const GATE_COMBO_LIMIT = 5;
+export const JUMP_POINTS = 400;
+export const SPLASH_POINTS = 1000;
+/** For leaving a tunnel or bridge without scraping or falling. */
+export const TUNNEL_BONUS = 2500;
+export const BRIDGE_BONUS = 1500;
 /** Speed kept after hitting water. */
 export const WATER_DRAG = 0.6;
 export const SPLASH_SECONDS = 0.6;

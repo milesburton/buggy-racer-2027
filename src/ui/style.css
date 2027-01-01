@@ -27,7 +27,7 @@ main {
 /* A mouse and keyboard need less room for thumbs, so the screen gets more. */
 @media (pointer: fine) {
   main {
-    --side: clamp(112px, 9vw, 180px);
+    --side: clamp(124px, 9vw, 180px);
   }
 }
 
@@ -160,6 +160,71 @@ button {
 /* The way to the docs, offered on the title screen only. */
 body:has(#screen:not([data-mode="title"])) #docs {
   display: none;
+}
+
+/* Scoring cards in the middle of the side panels, where there is height to spare. */
+.card {
+  display: none;
+  flex: none;
+  flex-direction: column;
+  gap: 5px;
+  align-self: stretch;
+  overflow: hidden;
+  min-height: 0;
+  padding: 8px 3px;
+  color: #b4b4be;
+  background: #101018;
+  border: 3px solid #34343c;
+}
+
+.card .heading {
+  display: flex;
+  justify-content: center;
+  color: #f8d028;
+}
+
+.card svg {
+  flex: none;
+  max-width: 100%;
+}
+
+.card .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.card .pennants {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+}
+
+.card .pennants svg {
+  width: 16px;
+  height: 20px;
+}
+
+.card .keys {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 2px solid #34343c;
+}
+
+/* A touch screen has no keys to name. */
+@media (pointer: coarse) {
+  .card .keys {
+    display: none;
+  }
+}
+
+@media (orientation: landscape) and (min-height: 600px) {
+  .card {
+    display: flex;
+  }
 }
 
 /* Steering: a wheel that turns, over a two-way rocker. Each half takes the touch from top to foot. */
@@ -353,5 +418,23 @@ body:has(#screen:not([data-mode="title"])) #docs {
 
   .steer .cap {
     height: 80px;
+  }
+}
+
+/* A tall enough upright screen shows the cards where the grilles were. */
+@media (orientation: portrait) and (min-height: 760px) and (min-width: 360px) {
+  .card {
+    display: flex;
+    order: -1;
+    margin-bottom: auto;
+  }
+
+  .deck::before {
+    display: none;
+  }
+
+  .steering,
+  .pedals {
+    flex-basis: 240px;
   }
 }

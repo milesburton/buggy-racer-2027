@@ -35,8 +35,8 @@ the whole view eases over to the chosen one as the buggy drives into it.
 In the engine a loop holds the buggy at its foot while it counts the distance round; fast enough at
 entry and it completes, otherwise it drops off part way. On screen the strip-by-strip road cannot
 draw a loop, so `render/project3d.ts` and `render/loop.ts` build it in true 3D. The same projection
-draws it standing ahead (camera level) and then carries the camera round it, pitching with the track,
-so the ground swings overhead.
+draws it standing ahead (camera level). While the buggy is on it, `render/loopcam.ts` moves the
+camera from behind the buggy out to where the whole ring shows, and places and rolls the buggy on it.
 
 ## Determinism
 
